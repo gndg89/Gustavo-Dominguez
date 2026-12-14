@@ -1,29 +1,27 @@
 # Lente de Ofertas
-Score: 3 | Vote: PASS
+Puntaje: 3/10 | Voto: FUND IF
 
-## Lo que es fuerte
-- **El stack mejoró de verdad.** La v2.0 convierte cada obstáculo del director en una solución concreta: importador desde SAE/Colegia/Educasis/Excel, kiosco de registro, pool de tarjetas, Modo Apagón, PDF de emergencia, Plan B con QR y retiro manual. Eso baja el esfuerzo del comprador, que era el punto débil de la v1.
-- **La reversión de riesgo es seria.** Piloto de 6 semanas sin costo de software, metas fijadas de antemano (≥ 85% de familias, < 3 s, 0 entregas indebidas), salida sin penalidad y activación cobrada solo si se cumplen. Es una garantía condicional bien construida.
-- **Escasez real con nombre.** "Kínder Fundador": 5 cupos, fecha límite 31-mar-2027, precio congelado 12 meses. No es urgencia falsa.
-- **Un diferenciador nombrable:** doble aprobación parental para terceros; el pack no encontró a nadie con eso ni con foco en kínderes.
-- **¿Respondió el rediseño a la junta anterior?** En la oferta sí (llave en mano, garantía, plan de fallo); en lo que esta lente pone primero, el mercado y la prueba, no.
+## Lo fuerte
+- **El resultado soñado es fuerte:** "ningún niño sale con quien no debe" toca miedo real de padres y responsabilidad legal y reputacional del colegio.
+- **El esfuerzo pedido al comprador bajó:** llave en mano, tarjetas pre-codificadas, registro en mesa, plantilla CSV, piloto de 6 semanas sin costo de software y activación cobrada solo si el colegio continúa.
+- **Hay piezas de oferta real:** lote "Kínder Fundador" con fecha (31-mar-2027), precio congelado 12 meses, tablero con metas medibles (≥ 85% familias activas, < 3 s, 0 entregas no autorizadas).
 
-## Lo que lo mataría (los 3 principales, el más peligroso primero)
-1. **El mercado no siente el dolor.** Con la mejor oferta, "no ven el problema" subió de 5 a 6 de 20 y nadie aceptó pagar. Para la lente de Ofertas, una gran oferta en un mercado sin dolor masivo fracasa. Además: los kínderes ya pagan un sistema escolar (SAE dice tener 700–900 instituciones con carnet QR y control de acceso), el comprador es pequeño (el piso de $75 castiga a planteles de menos de 60 niños) y no se sabe cuántos kínderes de 60+ alumnos hay en Caracas.
-2. **Compite por precio.** La respuesta a la objeción fue bajar de $3 a $1.50 por alumno, y la aceptación de pago siguió en cero mientras la objeción de precio subió de 3 a 5. Es la señal de un producto que el comprador ve como commodity: abaratarlo no lo vuelve deseable. A $1.50 el margen depende de una meta de soporte (1.5 h/mes) que nadie ha medido; con 3 h el margen cae a 14% y los kínderes de 40 alumnos pierden plata.
-3. **La probabilidad percibida es cero.** No hay código, ni una portería visitada, ni un colegio en conversación, ni un caso. Las garantías las firma un fundador solo y autofinanciado cuya Fase 1 creció mucho. Un director que confía a sus niños no compra una especificación; las garantías de continuidad pesan poco sin prueba de que el servicio existirá en un año.
+## Lo que lo mataría (top 3, el más peligroso primero)
+1. **Mercado sin dolor demostrado ni dinero comprometido.** En el panel simulado, 0 de 20 acepta pagar; "no ven el problema" subió de 5 a 6 al bajar el precio. Que bajar el precio no destrabe la compra es señal de dolor débil, no de precio alto. No hay un solo director real con compromiso escrito.
+2. **Probabilidad percibida casi nula y competir por precio.** No hay prueba, testimonio ni caso. Frente a SAE (700–900 instituciones con carnet QR y control de acceso) y Carnet Plus, la oferta se lee como "otro sistema más barato". Bajar de $3 a $1.50 fue competir por precio.
+3. **Economía frágil que impide una garantía.** A $1.50, con 3 h/mes de soporte, el margen es 14% y por encima de ~3.6 h cada alumno pierde plata; kínderes de 40 alumnos pierden. Sin margen no hay garantía fuerte ni bonos, que es justo lo que le falta a la oferta.
 
 ## Las preguntas que le haría al fundador
-- ¿Qué director real, con nombre, le ha contado un incidente o un miedo de retiro que le quite el sueño? ¿Cuántos de 10 visitados lo dicen sin que usted lo sugiera?
-- ¿Quién siente el dolor y tiene el dinero: el director, los padres o ambos? ¿Se probó que los padres paguen una cuota de "retiro seguro"?
-- ¿Qué haría que un director se sienta tonto diciendo que no, más allá de ser barato? ¿Podría cobrar $3 o el doble y seguir siendo la opción obvia?
-- ¿Cuántos kínderes de 60+ alumnos hay en su zona de arranque? (Abierta; la responde /founder-competitors junto con conteo de mercado.)
-- ¿Cuántas horas reales de soporte toma un colegio y cuánto cuesta cerrar uno? (Abierta; /founder-cfo, que hoy no cuenta horas de venta.)
-- ¿Qué parte del stack quita usted si el primer colegio solo quiere la puerta?
+- ¿Qué director real, con nombre, dijo "esto me quita un problema que hoy me cuesta"? ¿Qué incidente concreto le pasó?
+- ¿Por qué un director con SAE te creería a ti y no activaría el carnet QR que ya paga?
+- ¿Qué garantía puedes ofrecer? Por ejemplo: "si en 6 semanas no llegas a 85% de familias activas, no pagas activación y te dejamos la lista de emergencia".
+- ¿Podrías cobrar $3 si el colegio pudiera mostrar a los padres "retiro verificado" como argumento de matrícula?
 
-## Si FUND IF: las condiciones
-No aplica: el voto es PASS. Lo que lo cambiaría a FUND IF, en este orden y antes de construir la Fase 1 completa:
-1. Visitar al menos 10 porterías reales y documentar el dolor en palabras de los directores; repetir el panel con /founder-consumer usando esas objeciones reales.
-2. Conseguir al menos 1–2 cartas de intención o pre-pagos de la activación (aunque sea reembolsables) de directores reales, no simulados.
-3. Probar un precio igual o mayor a $3 con un stack reforzado en vez de bajar el precio; si nadie paga ni a $1.50, el problema es el mercado, no la oferta.
-4. Elegir un nicho geográfico y un tamaño mínimo de plantel donde el CFO confirme margen positivo con horas medidas, no estimadas.
+## Si es FUND IF: las condiciones
+1. Al menos 1 compromiso escrito de un director real (carta de intención con precio post-piloto o prepago reembolsable).
+2. Visitar 3 salidas reales y hablar con al menos 10 directores; registrar el dolor en sus palabras.
+3. Escribir una garantía concreta que el CFO pueda pagar, y probar la oferta reforzada a $3 o más con esos directores antes de aceptar $1.50.
+4. Nicho contado: zona y número real de kínderes de 60+ alumnos.
+
+## Sobre construir por fases
+Esta lente **no aprueba empezar el código de la Fase 1 hoy**. Construir no responde la pregunta que importa: ¿alguien paga? Aprobaría empezar en cuanto exista la condición 1 (un director comprometido por escrito con un colegio y fecha de piloto), porque entonces el código se construye para un comprador real y su plazo. Mientras tanto, basta una maqueta de la pantalla de portería para las visitas. Además, el QR de padres debería volver a la Fase 2 salvo que un director real lo pida: es esfuerzo de construcción que nadie ha comprado aún.

@@ -1,28 +1,30 @@
 # Lente de Producto
-Score: 4/10 | Vote: FUND IF
+Puntaje: 4/10 | Voto: FUND IF
 
-## Lo que es fuerte
-- El momento central es claro y vale la pena: un adulto llega a la puerta, toca una tarjeta, la portería ve foto, vehículo y niños, y el salón recibe el aviso. Eso cabe en una frase y es el producto.
-- El diseño de fallo es serio. Modo Apagón con indicador de antigüedad de la caché, validación visual obligatoria en cada escaneo y auditoría append-only muestran cuidado en las partes que nadie ve.
-- La doble aprobación parental y la revocación unilateral son una regla de experiencia propia, no una función copiada. Según el brief, la investigación previa no encontró a nadie que la ofrezca.
-- Los criterios del piloto (≥ 85% de familias activas, < 3 s en puerta, 0 entregas indebidas) son medibles y se acordaron de antemano.
-- **Sobre la junta anterior:** en el papel, el rediseño responde a las preocupaciones de esta lente (plan de fallo y riesgo de que todo dependa del fundador). Pero las resolvió agregando piezas, no simplificando, y nada se ha probado en una portería real.
+## Lo fuerte
+- **El recorte es real.** La Fase 1 pasó de una plataforma a un solo momento: la tarjeta toca el teléfono y en menos de 3 s la portera ve una cara, un nombre y un banner VERDE o ROJO. Ese es el "una sola cosa" correcto y está descrito desde la experiencia, no desde la base de datos.
+- **Pensaron en lo que nadie ve.** Bitácora que no se puede modificar, modo sin internet con la antigüedad de la lista siempre visible, aviso a los 15 min, lista de emergencia imprimible, administrador de respaldo. Es oficio en la parte de atrás.
+- **Lo que salió del alcance está bien elegido:** kiosco, importadores, portal completo, autorregistro, varias porterías y Flutter pasan a la Fase 2.
+- **Métricas de producto concretas:** < 3 s, ≥ 85% de familias activas, 0 entregas no autorizadas.
 
-## Lo que lo mataría (los 3 principales, el más peligroso primero)
-1. **Se diseñó desde el escritorio, no desde la puerta.** Nadie ha visitado una portería. La lente pide partir de la experiencia y trabajar hacia atrás. Aquí se especificaron 6 vías de retiro (NFC, QR rotativo, pase QR de un solo uso, retiro manual, PDF y vista de maestra) sin haber visto ni una sola hora pico de salida. Si el portero, con la fila de carros y el sol de frente, no usa el teléfono, todo lo demás sobra. Además, 6 de 20 directores simulados "no ven el problema", y una experiencia que no se ha observado no puede responder a eso.
-2. **Falta de foco: la Fase 1 creció en vez de achicarse.** Importador con cuatro fuentes, kiosco, pool de tarjetas, modo apagón, PDF, vista de maestra, continuidad, borrado certificado, tablero y tres planes de precio, todo con un solo desarrollador y cero código. Cada pieza es razonable, pero juntas no lo son. Según el CFO, el margen depende de que el soporte no pase de ~1.5 h/mes, y cada pieza agrega superficie de soporte.
-3. **Demasiadas costuras entre personas y sistemas.** Padres, operador vinculador, portero, maestra, TV, teléfono, caché, kiosco, SAE/Colegia/Excel. Cada traspaso es un punto donde la experiencia se rompe. Ejemplos: la TV sin señal, el padre sin tarjeta, la foto vieja o el importador que trae datos sucios. El fundador no controla la experiencia completa (la conectividad, el personal del colegio, los datos de origen), y la confianza, que fue la principal objeción, se pierde precisamente en esas costuras.
+## Lo que lo mataría (top 3, el más peligroso primero)
+1. **El recorrido se diseñó sin haber visto una salida.** La visita a 3 salidas reales sigue sin hacerse. El diseño parte de una experiencia imaginada: no se sabe si la portera tiene una mano libre, si los padres se bajan del carro, cuántos llegan a la vez, ni si un banner en un teléfono se lee bajo el sol de la tarde. Se está trabajando hacia atrás desde una escena inventada.
+2. **El QR de padres rompe el foco.** Volvió por decisión del fundador y arrastra cuentas de padres, activación, claves rotativas y funcionamiento sin datos. Ya existe un Plan B (manual con foto y cédula). Es una segunda superficie, con otro usuario, metida en la primera fase.
+3. **Las costuras entre personas.** El aviso va de la portería al salón (TV o teléfono de la maestra) y vuelve como "Entregado". Ahí se rompe: la maestra no mira el teléfono, el TV está apagado, dos avisos llegan juntos. Además, la doble aprobación "en mesa" depende de una jornada de registro que nadie ha probado. Y la pregunta de fondo: el panel simulado dice que muchos directores "no ven el problema".
 
 ## Las preguntas que le haría al fundador
-- ¿Cuál es la única cosa que PequePass debe hacer de forma brillante? Dígala en una frase, sin "y".
-- ¿Cómo se ven los primeros cinco minutos de un portero el lunes del piloto, paso a paso y con cola de carros?
-- Si solo pudiera entregar 3 de las piezas de la Fase 1, ¿cuáles serían y qué cortaría?
-- ¿Por qué un director que "ya paga un sistema escolar" sentiría que esto es otra cosa? (Lo puede responder /founder-consumer con directores reales o con un panel ajustado).
-- ¿Qué hacen hoy Carnet Plus y SAE en la puerta, concretamente? (Lo responde /founder-competitors leyendo sus páginas completas).
-- ¿Cuántas horas reales de soporte requiere la versión recortada? (Lo responde /founder-cfo con datos del piloto).
+- Dígalo en una frase, sin "y". ¿Qué hace PequePass?
+- ¿Cómo se sienten los primeros cinco minutos de la portera, a la hora pico, con diez carros en fila?
+- ¿Qué tiene que pasar en el salón cuando llega el aviso, y quién se hace cargo si nadie lo ve?
+- ¿Por qué el QR de padres en la Fase 1 si el retiro manual ya cubre el olvido de la tarjeta?
+- ¿Qué vio usted en una salida real que le hizo diseñarlo así?
 
-## Si FUND IF: las condiciones
-1. **Ir a la puerta antes de escribir código.** Observar al menos 3 salidas reales en kínderes distintos y redactar el recorrido del portero, del padre y de la maestra a partir de lo que se vio.
-2. **Cortar la Fase 1 a un solo recorrido:** escaneo NFC con foto en la puerta, aviso al salón, retiro manual registrado como contingencia y caché local con su indicador de antigüedad. Importador múltiple, QR rotativo, kiosco, borrado certificado y planes PUERTA_SALON/RED pasan a la Fase 2, salvo que la observación en la puerta pruebe que alguno es indispensable.
-3. **Un solo colegio piloto, con el fundador presente en la puerta** las primeras semanas, midiendo cada costura que falle y las horas de soporte reales.
-4. **Un pitch de una frase** que un director entienda sin explicación, probado con directores reales antes de ampliar el alcance.
+## Si es FUND IF: las condiciones
+1. Observar al menos 3 salidas reales y escribir, minuto a minuto, cómo se ve hoy el retiro y dónde falla.
+2. Sacar el QR de padres de la Fase 1; el Plan B es el retiro manual registrado.
+3. Una frase sin "y", probada con directores reales.
+4. Un colegio con nombre que acepte el piloto antes de terminar el paso 7.
+5. Prototipo de papel o maqueta de la pantalla de portería probado con una portera real antes de fijar el diseño.
+
+## Sobre construir por fases
+Esta lente **no aprueba hoy construir la Fase 1 completa**: sería construir con cuidado un recorrido que nadie ha visto. Sí aprobaría **un experimento técnico acotado** (unos pocos días, no los 7 pasos): Web NFC en un Android barato leyendo una NTAG215 y mostrando una foto en < 3 s, de día y sin señal. Eso responde una pregunta que solo el código responde. La Fase 1 completa se aprueba cuando estén las condiciones 1 y 2 y haya un colegio con nombre para el piloto; ajustar el diseño con lo visto en la calle antes de escribir el paso 1.
