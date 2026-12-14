@@ -1,25 +1,44 @@
-# Brief para la junta: PequePass / KidTap (v2.0)
+# Brief para la junta: PequePass / KidTap (v3, Fase 1 recortada)
 
-Este brief es todo lo que la junta sabe. Lo escribió el presidente con lo que dijo el fundador y lo que ya investigó el pack, sin opinar sobre la idea. Es una **segunda revisión**: la junta anterior votó 3 FUND IF (promedio 4.3/10) sobre la versión 1, y el fundador rediseñó el producto en respuesta.
+Este brief es todo lo que la junta sabe. Lo escribió el presidente con lo que dijo el fundador y lo que ya investigó el pack, sin opinar sobre la idea. Es la **tercera revisión**. La junta v1 votó 3 FUND IF (promedio 4.3/10). La junta v2.0 votó 2 FUND IF y 1 PASS (promedio 3.3/10): el diseño mejoró, pero no se había hecho lo que se pidió en la calle y la Fase 1 había crecido.
+
+**El fundador pide aprobación para empezar a construir, por fases.**
 
 ## La idea
 
-Un servicio llave en mano de retiro seguro escolar para maternales, guarderías y kínderes privados de Caracas, Venezuela. Cada adulto autorizado a retirar a un niño lleva una tarjeta NFC vinculada a su foto y su vehículo. En portería, un teléfono Android lee la tarjeta y muestra foto, vehículo y los niños que puede retirar; el salón recibe el aviso en un televisor. Paga el colegio; los padres pagan las tarjetas extra. Arquitectura multi-tenant pensada para escalar luego a Latinoamérica y EE. UU.
+Un servicio llave en mano de retiro seguro escolar para maternales, guarderías y kínderes privados de Caracas, Venezuela. Cada adulto autorizado a retirar a un niño lleva una tarjeta NFC vinculada a su foto y su vehículo. En portería, un teléfono Android lee la tarjeta y muestra la foto, el vehículo y los niños que puede retirar; el salón recibe el aviso en una pantalla. Paga el colegio; los padres pagan las tarjetas extra. La arquitectura es multi-tenant, pensada para crecer después.
 
-## Lo que la junta anterior pidió y lo que hizo el fundador
+## Qué cambió desde la junta v2.0
 
-| Condición de la junta v1 | Respuesta en v2.0 |
+**La Fase 1 se recortó a un solo recorrido**, que se construye y se prueba en un solo colegio:
+
+1. La portera acerca la tarjeta al teléfono. En menos de 3 s aparecen la foto grande, el nombre, el parentesco, el vehículo y los niños autorizados, con un banner VERDE o ROJO. La comparación visual de la cara es obligatoria.
+2. La portera anuncia, el salón recibe el aviso en su pantalla (un TV o el teléfono de la maestra) y la portera marca "Entregado". Todo queda en una bitácora que no se puede modificar.
+3. **Plan B 1 (añadido por decisión del fundador):** si un padre titular olvida la tarjeta, muestra en su celular un QR que cambia cada 30 s y funciona sin datos. Para eso existe un acceso mínimo de padres (activar la cuenta y ver el QR); no hay autorregistro. La portería solo guarda las "claves del día", no los secretos permanentes.
+4. **Plan B 2:** retiro manual con foto y cédula, registrado como contingencia.
+5. **Sin internet:** la portería sigue funcionando con la lista descargada, muestra siempre qué tan vieja es y avisa a los 15 min sin señal.
+6. Lista de emergencia como página HTML para imprimir.
+
+**Decisiones tomadas:** la doble aprobación de terceros se registra **en mesa** durante la jornada de registro (ambos padres presentes o con firma), sin portal de padres. Hay **una sola portería** por colegio. Se mantienen el pool de tarjetas pre-codificadas (el colegio vincula, no genera tokens), el rol de administrador de respaldo, la medición del tiempo real de validación y un tablero mínimo del piloto (≥ 85% de familias activas, < 3 s, 0 entregas no autorizadas).
+
+**Pasan a la Fase 2:** kiosco de registro, importador desde SAE/Colegia/Educasis (queda una plantilla CSV), portal de padres completo, autorregistro, pase QR de un uso para terceros, exportación ZIP y borrado certificado (queda una exportación CSV), planes PUERTA/PUERTA_SALON/RED, varias porterías y Flutter.
+
+El diseño técnico de la Fase 1 está escrito: carpetas, esquema de base de datos, contratos de endpoints, 11 tests y un orden de construcción en 7 pasos. **No hay código todavía.**
+
+## Condiciones de la junta v2.0: estado
+
+| Condición | Estado |
 | --- | --- |
-| Sacar al fundador del camino crítico de emisión y soporte | Pool de tarjetas pre-codificadas por la plataforma; un operador del colegio (`CARD_BINDER_OPERATOR`) las vincula en ~5 s a personas aprobadas, pero no puede generar tokens ni crear inventario. Importador desde SAE, Colegia, Educasis o Excel. Kiosco de registro en sitio (< 45 s por adulto, meta > 85% de familias en 1–2 jornadas). Meta operativa: < 1.5 h/mes de soporte por colegio |
-| Plan de fallo diseñado (sin señal, sin tarjeta, cara dudosa) | "Modo Apagón": portería en batería con caché cifrada local, reloj de frescura y alerta obligatoria a los 15 min sin señal; heartbeat de TVs con aviso y vista móvil para la maestra; PDF de emergencia imprimible diario con autorizados y revocados recientes. Plan B: QR que cambia cada 30 s para padres, pase QR de un solo uso para terceros, retiro manual con foto y cédula registrado como contingencia |
-| Riesgo de depender de una sola persona | Rol `BACKUP_SUPER_ADMIN`, contacto de respaldo con nombre en cada colegio, exportación total del colegio en 1 clic, borrado certificado con constancia |
-| Criterios de éxito del piloto fijados de antemano | Tablero automático: % de familias con foto y tarjeta activa (meta ≥ 85%), tiempo medio de validación medido en puerta (meta < 3 s), entregas a adultos no autorizados (meta 0). Si se cumplen, se cobra la activación en 3 cuotas |
-| Oferta llave en mano con garantía | Garantías por escrito: sin internet, datos del colegio, Plan B y continuidad del servicio. Salida del piloto sin penalidad si no se cumplen las metas |
-| Honestidad en las promesas | Latencia real medida, validación visual obligatoria en cada escaneo, auditoría append-only, indicador explícito de antigüedad de la caché |
-
-Se mantienen: doble aprobación parental para terceros (máximo 2 padres titulares; uno no puede aprobarse a sí mismo; familias monoparentales configurables) y revocación unilateral por cualquiera de los dos padres.
-
-**No se hizo todavía:** no hay código construido (la v2.0 es una especificación con dos bloques de construcción y tests), no se ha visitado ninguna portería real y no hay ningún colegio en conversación. No se eligió un nicho geográfico concreto ni se escribió qué foso tendrá el negocio en el año 3. El alcance de la Fase 1 creció: además de lo anterior, incluye importador, kiosco, pool de tarjetas, modo apagón, PDF, vista de maestra, continuidad, borrado certificado y tablero del piloto.
+| Visitar al menos 3 salidas reales y hablar con hasta 10 directores | **No hecho** |
+| Compromiso escrito de al menos 1 director real (piloto con precio de salida pactado, carta de intención o prepago reembolsable) | **No hecho.** La lente de Monopolio dijo que sin esto pasa a PASS |
+| Nicho escrito y contado (zona de Caracas y número real de kínderes de 60+ alumnos) | **No hecho** |
+| Recortar la Fase 1 a un solo recorrido | **Hecho**, con una excepción: el fundador volvió a meter el QR de padres |
+| Un solo piloto con el fundador en la puerta, midiendo horas de soporte | Planeado; no hay colegio |
+| Pitch de una frase sin "y", probado con directores | **No hecho** |
+| Posición frente a SAE (socio, canal o razón escrita) | **No hecho** |
+| Foso del año 3 en una página | **No hecho** |
+| Probar $3 o más con la oferta reforzada | **No hecho** |
+| Margen confirmado con horas medidas | **No hecho** (requiere un piloto) |
 
 ## Precio (después de la revisión de precios y del CFO)
 
@@ -44,6 +63,7 @@ Se mantienen: doble aprobación parental para terceros (máximo 2 padres titular
 ## Preguntas abiertas
 
 - ¿Cuántos kínderes de 60+ alumnos hay en Caracas y en qué zona conviene empezar?
-- ¿Cuántas horas reales toma un colegio? (La meta de 1.5 h no está medida.)
+- ¿Cuántas horas reales toma un colegio? (La meta de 1.5 h/mes no está medida.)
 - ¿Pagará algún director real después del piloto? Nadie en las simulaciones aceptó el plan de pago.
-- ¿Cuánto tarda construir la Fase 1 completa con un solo desarrollador?
+- ¿Cuánto tarda construir la Fase 1 recortada con un solo desarrollador asistido por IA? (Sin estimar; son 7 pasos.)
+- ¿Construir primero y validar después, o en paralelo? El fundador quiere construir por fases; las condiciones de calle de la junta siguen abiertas.
