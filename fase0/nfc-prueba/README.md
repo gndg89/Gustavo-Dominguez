@@ -6,6 +6,10 @@ La junta v3 aprobó este paso antes de la Fase 1 (`founder/board.md`). La prueba
 
 No es la Fase 1. No hay servidor, ni HMAC, ni varios colegios: todo vive en el teléfono, en IndexedDB. Cuando termine la prueba, este código se tira y solo se guardan los números.
 
+## Dónde está
+
+Publicada en Railway (proyecto `pequepass-prueba-nfc`, servicio `prueba-nfc`): **https://prueba-nfc-production.up.railway.app**. Cada push que cambia esta carpeta se vuelve a publicar solo. El fundador confirmó que carga en su Android (14-dic-2026).
+
 ## Qué hace
 
 - **Registro:** pide nombre, parentesco, placa, niños y foto (la toma con la cámara y la reduce a 600 px). Al acercar una tarjeta en blanco, guarda su número de serie y graba el token de prueba `sp0.<id>`.
