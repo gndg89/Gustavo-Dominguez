@@ -30,3 +30,5 @@ li .info { flex: 1; } li .rev { color: #b91c1c; font-weight: 700; }
 .stats b { display: block; font-size: 22px; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; background: #fff; }
 td, th { padding: 6px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+.simular { margin-top: 18px; background: #fff; border-radius: 12px; padding: 10px 14px; }
+.simular summary { font-weight: 700; cursor: pointer; }

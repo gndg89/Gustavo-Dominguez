@@ -84,20 +84,20 @@ function leerToken(mensaje) {
   return null;
 }
 
-async function alLeer(ev) {
+async function alLeer(ev, simulada = false) {
   // event.timeStamp comparte reloj con performance.now(): es el momento en que
   // Chrome entregó la lectura. El tiempo físico antes de eso se mide con video.
   const ahora = performance.now();
   const t0 = ev.timeStamp > 0 && ev.timeStamp <= ahora ? ev.timeStamp : ahora;
   const serie = ev.serialNumber || "";
 
-  if (modo === "vincular") return vincular(ev, serie);
+  if (modo === "vincular" && !simulada) return vincular(ev, serie);
 
   // Una tarjeta apoyada dispara varias lecturas seguidas.
   if (serie && serie === ultima.serie && ahora - ultima.t < 1500) return;
   ultima = { serie, t: ahora };
 
-  const id = leerToken(ev.message) || porSerie.get(serie);
+  const id = ev._id !== undefined ? ev._id : (leerToken(ev.message) || porSerie.get(serie));
   const p = id && personas.get(id);
   let resultado;
   if (!p) { resultado = "DESCONOCIDA"; mostrarDesconocida(); }
@@ -106,10 +106,12 @@ async function alLeer(ev) {
   // Dos cuadros: el navegador ya pintó la ficha.
   requestAnimationFrame(() => requestAnimationFrame(async () => {
     const ms = Math.round(performance.now() - t0);
-    $("tiempo").textContent = `Pantalla lista en ${ms} ms desde la lectura`;
+    $("tiempo").textContent = simulada
+      ? `Toque simulado · ${ms} ms (no cuenta para la prueba)`
+      : `Pantalla lista en ${ms} ms desde la lectura`;
     await tx("lecturas", "readwrite", (s) => s.add({
       hora: new Date().toISOString(), resultado, ms,
-      enLinea: navigator.onLine, nombre: p ? p.nombre : "", serie,
+      enLinea: navigator.onLine, nombre: p ? p.nombre : "", serie, simulada,
     }));
     if (navigator.vibrate) navigator.vibrate(resultado === "VERDE" ? 80 : [80, 60, 80]);
   }));
@@ -193,7 +195,21 @@ $("formPersona").addEventListener("submit", async (e) => {
 
 function estadoVinculo(msg) { const el = $("estadoVinculo"); el.textContent = msg; el.hidden = false; }
 
+// Sin tarjeta física: un botón por persona, más uno de tarjeta desconocida.
+function pintarSimular() {
+  const caja = $("botonesSimular"); caja.innerHTML = "";
+  const tocar = (id) => alLeer({ timeStamp: performance.now(), serialNumber: "simulada-" + (id || "x") + "-" + Date.now(),
+    message: { records: [] }, _id: id }, true);
+  for (const p of personas.values()) {
+    const b = document.createElement("button"); b.className = "secundario";
+    b.textContent = p.nombre; b.onclick = () => tocar(p.id); caja.append(b, " ");
+  }
+  const b = document.createElement("button"); b.className = "secundario";
+  b.textContent = "Tarjeta desconocida"; b.onclick = () => tocar(null); caja.append(b);
+}
+
 function pintarLista() {
+  pintarSimular();
   const ul = $("lista"); ul.innerHTML = "";
   for (const p of personas.values()) {
     const li = document.createElement("li");
@@ -222,7 +238,8 @@ function percentil(ordenados, q) {
   return ordenados[Math.min(ordenados.length - 1, Math.ceil(q * ordenados.length) - 1)];
 }
 async function pintarResultados() {
-  const ls = await todas("lecturas");
+  const todasL = await todas("lecturas");
+  const ls = todasL.filter((l) => !l.simulada);
   const ms = ls.map((l) => l.ms).sort((a, b) => a - b);
   const sinRed = ls.filter((l) => !l.enLinea).length;
   $("stats").innerHTML = "";
@@ -232,9 +249,9 @@ async function pintarResultados() {
     ["Desconocidas", ls.filter((l) => l.resultado === "DESCONOCIDA").length],
   ]) { const d = document.createElement("div"); d.innerHTML = `<b></b>`; d.firstChild.textContent = v; d.append(t); $("stats").append(d); }
   const tb = $("log"); tb.innerHTML = "";
-  for (const l of ls.slice().reverse()) {
+  for (const l of todasL.slice().reverse()) {
     const tr = document.createElement("tr");
-    for (const v of [new Date(l.hora).toLocaleTimeString(), `${l.resultado} ${l.nombre}`, l.ms, l.enLinea ? "sí" : "no"]) {
+    for (const v of [new Date(l.hora).toLocaleTimeString(), `${l.resultado} ${l.nombre}${l.simulada ? " (simulada)" : ""}`, l.ms, l.enLinea ? "sí" : "no"]) {
       const td = document.createElement("td"); td.textContent = v; tr.append(td);
     }
     tb.append(tr);
@@ -243,8 +260,8 @@ async function pintarResultados() {
 $("btnCsv").onclick = async () => {
   const ls = await todas("lecturas");
   const esc = (v) => `"${String(v).replaceAll('"', '""')}"`;
-  const filas = [["hora", "resultado", "ms", "en_linea", "nombre", "serie"].join(",")]
-    .concat(ls.map((l) => [l.hora, l.resultado, l.ms, l.enLinea, l.nombre, l.serie].map(esc).join(",")));
+  const filas = [["hora", "resultado", "ms", "en_linea", "nombre", "serie", "simulada"].join(",")]
+    .concat(ls.map((l) => [l.hora, l.resultado, l.ms, l.enLinea, l.nombre, l.serie, !!l.simulada].map(esc).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([filas.join("\n")], { type: "text/csv" }));
   a.download = `lecturas-nfc-${new Date().toISOString().slice(0, 10)}.csv`;

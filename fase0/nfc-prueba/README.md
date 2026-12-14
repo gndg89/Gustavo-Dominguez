@@ -13,6 +13,12 @@ No es la Fase 1. No hay servidor, ni HMAC, ni varios colegios: todo vive en el t
 - **Resultados:** muestra la cantidad de lecturas, la mediana, el p95 y el máximo en ms, cuántas lecturas fueron sin señal y cuántas tarjetas desconocidas. Las lecturas se descargan en CSV.
 - **Modo avión:** después de abrirla una vez con señal, la aplicación vuelve a abrir sin internet.
 
+## Si todavía no tienes tarjetas
+
+En **Portería → "Sin tarjeta: simular un toque"** hay un botón por persona y uno de tarjeta desconocida. Sirven para ver el recorrido completo y para mostrarlo en las visitas. **No responden la pregunta técnica**: esas lecturas quedan marcadas como simuladas y no entran en las estadísticas.
+
+Mientras llegan las NTAG215, puedes probar la antena del teléfono con cualquier etiqueta NFC que tengas: stickers NFC, llaveros de acceso o tarjetas tipo "amiibo", que son NTAG215. Las tarjetas bancarias y muchas de transporte no son NDEF, y es probable que Chrome no las lea con Web NFC.
+
 ## Qué necesitas
 
 - Un teléfono Android con NFC, Chrome 89 o más nuevo, y NFC encendido. Mejor si es **el teléfono barato que usarías en la portería**.
