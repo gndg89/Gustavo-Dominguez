@@ -1,51 +1,54 @@
-# Junta directiva: Pick-up Kid Card
+# Junta directiva v2.0: PequePass / KidTap
 
-Memos completos en `founder/board/` (offers.md, monopoly.md, product.md). La junta aplica marcos publicados; sus miembros no son ni hablan por los autores de esos marcos.
+Memos completos en `founder/board/` (offers.md, monopoly.md, product.md). La junta v1 está archivada en `founder/board-v1/`. La junta aplica marcos publicados; sus miembros no son ni hablan por los autores de esos marcos.
 
 ## El voto
 
-**3 FUND IF · 0 FUND · 0 PASS. Puntaje promedio: 4.3 / 10.**
+**2 FUND IF · 1 PASS. Puntaje promedio: 3.3 / 10** (v1: 3 FUND IF, 4.3 / 10).
 
-| Lente | Puntaje | Voto |
-| --- | ---: | --- |
-| Ofertas | 4 | FUND IF |
-| Monopolio | 4 | FUND IF |
-| Producto | 5 | FUND IF |
+| Lente | v1 | v2.0 |
+| --- | --- | --- |
+| Ofertas | 4 · FUND IF | **3 · PASS** |
+| Monopolio | 4 · FUND IF | 3 · FUND IF |
+| Producto | 5 · FUND IF | 4 · FUND IF |
 
-Los tres financian, pero con condiciones duras. Ninguno ve hoy un negocio, ven un buen diseño de producto sin un solo cliente.
+**El rediseño mejoró el producto y bajó la nota.** Los tres reconocen que la v2.0 responde bien a lo operativo: plan de fallo, Modo Apagón, persona única, metas medibles. Pero la junta v1 pidió dos cosas antes de seguir programando, **visitar una portería real y conseguir el compromiso de un director**, y ninguna se hizo. Entre tanto, la Fase 1 creció en lugar de achicarse, y la segunda ronda del panel mostró que bajar el precio no hizo que nadie aceptara pagar.
 
 ## Riesgos que señaló más de un miembro (primero)
 
-1. **No hay prueba de que alguien pague, y no hay distribución.** (Ofertas, Monopolio, y Producto de forma indirecta.) No hay ningún colegio en conversación, y no se conoce el tamaño del mercado ni si los directores tienen presupuesto en dólares para un pago mensual. El piloto gratis de 60 días, sin compromiso de conversión, alarga la venta sin probar nada.
-2. **El fundador como cuello de botella y punto único de falla.** (Los tres.) Solo el Super-Admin emite tarjetas, y el Super-Admin es el fundador, que además programa y vende. Eso frena la puesta en marcha de cada colegio y, en un producto de seguridad infantil, convierte su ausencia en hora pico en un riesgo de confianza.
-3. **Demasiado esfuerzo y demasiadas costuras antes del primer día.** (Ofertas y Producto.) Registro de cada padre con foto, aprobación del segundo padre, tarjetas, TVs emparejados y guardia capacitado. Si una parte de las familias no queda dentro, el colegio maneja dos sistemas a la vez y el producto queda como estorbo.
-4. **Se construye desde la tecnología hacia la experiencia.** (Ofertas y Producto.) La Fase 1 incluye NFC, QR, modo offline, TV, autorregistro, terceros y codificación web sin haber observado una portería real. Se vende tecnología, no un resultado garantizado.
+1. **El mercado no siente el dolor, y nadie ha ido a comprobarlo.** *(los tres)* "No ven el problema" subió de 5 a 6 de 20 con la mejor oferta, y ningún director simulado aceptó pagar. No hay porterías visitadas, ningún director real y ningún conteo de kínderes de 60+ alumnos.
+2. **La Fase 1 creció en vez de enfocarse.** *(Producto y Monopolio; Ofertas lo menciona)* Importador con cuatro fuentes, kiosco, pool de tarjetas, Modo Apagón, PDF, vista de maestra, continuidad, borrado certificado, tablero y tres planes, con un solo desarrollador y sin código. Además, cada pieza agrega soporte, y el margen depende de que el soporte no pase de 1.5 h/mes, una cifra sin medir.
+3. **SAE y los sistemas escolares ya están dentro del colegio.** *(Monopolio y Ofertas)* SAE tiene app de representantes, control de acceso y carnet QR. "Ya pago un sistema escolar" se repite en el panel, y el propio diseño trae un importador desde SAE. Una función como la doble aprobación se copia en meses.
+4. **No hay distribución ni prueba.** *(Ofertas y Monopolio)* Cero colegios, cero casos, y las horas de venta no se cuentan. Un director no compra una especificación.
 
 Riesgos propios de un solo miembro:
-- **Monopolio:** no hay secreto ni una ventaja 10 veces mejor. Las piezas son comunes y un desarrollador local o un proveedor de software escolar que ya esté dentro del colegio podría copiarlo en meses.
-- **Producto:** un solo fallo visible en hora pico borra la confianza del colegio. El plan de fallo del guardia (sin señal, sin tarjeta, cara dudosa) no está diseñado.
+- **Ofertas: se compite por precio.** Se bajó de $3 a $1.50 y nadie aceptó pagar, mientras las objeciones de precio subieron de 3 a 5. Abaratar no lo volvió deseable. La lente pide probar **$3 o más con una oferta más fuerte**, no seguir bajando.
+- **Producto: demasiadas costuras.** Padre, operador, portero, maestra, TV, teléfono, caché, kiosco e importador: la confianza se pierde en los traspasos.
 
 ## Condiciones (checklist para el resto del pack)
 
-- [ ] **Observar una salida real** completa en la portería de un kínder y escribir paso a paso el recorrido del guardia, el padre y la maestra, antes de seguir programando. *(Producto)*
-- [ ] **Recortar la Fase 1 a un solo flujo impecable**: tarjeta, foto en el teléfono del guardia y aviso al salón. El resto queda fuera hasta que funcione sin fallos en hora pico. *(Producto)*
-- [ ] **Compromiso escrito de un director**: una carta de intención o un precio aceptado, con conversión a pago al terminar el piloto si se cumplen criterios pactados. *(Ofertas, Monopolio)* → validar el precio y la aceptación de padres con `/founder-consumer`.
-- [ ] **Criterios de éxito del piloto fijados de antemano**: porcentaje de familias registradas, tiempo por retiro frente al método actual y cero entregas incorrectas. *(Ofertas, Producto)* → `/founder-launch`.
-- [ ] **Oferta llave en mano con garantía**: jornada de registro y fotos a cargo del fundador, tarjetas entregadas en mano, capacitación de portería, comunicados a los padres y devolución de la activación si no se cumplen los criterios. *(Ofertas)* → `/founder-offer`.
-- [ ] **Plan de fallo diseñado y probado**: qué ve y qué hace el guardia sin señal, sin tarjeta o con una cara dudosa. *(Producto)*
-- [ ] **Sacar al fundador del camino crítico** de emisión de tarjetas y soporte en hora pico, sin abrir un hueco de seguridad, con su costo calculado. *(los tres)* → `/founder-ops`, `/founder-cfo`.
-- [ ] **Costo por colegio y punto de equilibrio**: teléfonos incluidos en la activación, soporte, reposiciones y horas del fundador, antes de fijar la activación y los tramos. *(Ofertas, Monopolio)* → `/founder-cfo`.
-- [ ] **Elegir y contar un nicho a dominar** (una zona o un tipo de colegio) y quedarse con la mayoría antes de pensar en otras ciudades o en EE. UU. *(Monopolio)* → `/founder-competitors`.
-- [ ] **Nombrar el foso por escrito**: qué tendrá el negocio en el año 3 que un competidor con el mismo stack no pueda tener. *(Monopolio)*
+**Antes de escribir más código** (las tres lentes):
+- [ ] **Visitar porterías reales**: al menos 3 salidas en kínderes distintos (Producto, Monopolio) y hasta 10 directores para documentar el dolor en sus propias palabras (Ofertas). Escribir el recorrido del portero, del padre y de la maestra a partir de lo que se vea.
+- [ ] **Compromiso escrito de al menos 1 director real**: un piloto aceptado con el precio de salida ya pactado (Monopolio) o una carta de intención o prepago reembolsable de la activación (Ofertas). *Sin esto, Monopolio también pasa a PASS.*
+- [ ] **Nicho escrito y contado**: una zona de Caracas y un tamaño mínimo de plantel, con el número real de kínderes (Monopolio, Ofertas) → `/founder-competitors`.
 
-Preguntas abiertas sin dato todavía: cuántos kínderes privados hay en Caracas, qué usan hoy y quién más vende algo parecido (`/founder-competitors`); si los directores pagan y los padres aceptan el costo (`/founder-consumer`); costo y margen por colegio (`/founder-cfo`).
+**Sobre el producto:**
+- [ ] **Recortar la Fase 1 a un solo recorrido**: NFC con foto en la puerta, aviso al salón, retiro manual registrado y caché local con indicador de antigüedad (Producto, Monopolio). El QR rotativo, el kiosco, el importador múltiple, el borrado certificado y los planes PUERTA_SALON/RED pasan a la Fase 2, salvo que la portería pruebe que alguno es indispensable.
+- [ ] **Un solo piloto, con el fundador en la puerta** las primeras semanas, midiendo las horas reales de soporte (Producto).
+- [ ] **Un pitch de una frase, sin "y"**, probado con directores reales (Producto).
+
+**Sobre la estrategia:**
+- [ ] **Decidir la posición frente a SAE**: socio o canal, o una razón escrita de por qué un colegio con SAE pagaría además por esto (Monopolio).
+- [ ] **Foso del año 3 en una página**, con la métrica que demuestre que se está construyendo (Monopolio).
+- [ ] **Probar un precio de $3 o más con la oferta reforzada** antes de bajar más (Ofertas) → `/founder-pricing` con directores reales.
+- [ ] **Margen confirmado con horas medidas**, incluidas las horas de venta (Ofertas, Monopolio) → `/founder-cfo`.
 
 ## Desacuerdos que se mantienen
 
-- **Dónde está el valor.** Producto pone el valor en un solo momento bien ejecutado (la salida en hora pico). Monopolio dice que eso no basta: sin un foso, un buen momento se copia. Ofertas lo pone en el servicio y la garantía que rodean al producto.
-- **Las tarjetas.** Ofertas y Monopolio ven en las tarjetas adicionales ($10–$15 contra un costo de $1.20–$2.50) un margen sano. Producto ve en esas mismas tarjetas el punto donde todo pasa por el fundador.
-- **El alcance de la Fase 1.** Producto pide cortar a la mitad (¿hacen falta NFC y QR a la vez? ¿el TV desde el primer día?). Los otros dos no se pronuncian sobre funciones; les preocupa más que no haya comprador.
+- **Pasar o seguir.** Ofertas pasa: no ve un mercado que sienta el dolor. Monopolio y Producto financian con condiciones, porque el ángulo (doble aprobación, kínderes, contexto de apagones) no lo reclama nadie y el experimento cuesta poco en caja (~$305).
+- **El precio.** Ofertas quiere subirlo ($3+) con una oferta más fuerte y dejar de competir por precio. El CFO y el panel empujaron hacia abajo. Monopolio no opina sobre el precio: le importa el nicho.
+- **Qué tan valioso es lo construido en papel.** Monopolio ve en el Modo Apagón un know-how local que un competidor extranjero no trae. Producto ve esas mismas piezas como costuras de más mientras nadie haya visto una portería.
 
 ## La versión más fuerte que ve la junta
 
-No es exactamente lo que se presentó. La versión más fuerte es un **servicio llave en mano de retiro verificado para una zona concreta de Caracas**, más que una plataforma multi-tenant pensada para Latinoamérica y EE. UU. El fundador se presenta en el kínder, registra a todas las familias en una jornada, entrega las tarjetas en mano, capacita al guardia y garantiza por escrito cero entregas incorrectas y una salida no más lenta que hoy. Si no lo cumple, devuelve la activación. El producto se reduce a un solo flujo (tarjeta, cara en el teléfono, aviso al salón) con un plan de fallo claro. El piloto se firma con una fecha de conversión a pago. Con 5 o 10 kínderes de la misma zona funcionando, la confianza local, los costos de cambio de las familias ya registradas y un caso de éxito medido (no solo grabado) son el comienzo del foso. La doble aprobación y la revocación instantánea, que ya están bien pensadas, pasan a ser el argumento de venta para los padres, no la primera tarea de programación.
+No es la v2.0 tal como se presentó. **La versión más fuerte es más chica, más cara y validada en la calle antes del código.** Un servicio de puerta para kínderes privados de 60+ alumnos en **una sola zona** de Caracas, con un solo recorrido impecable: tarjeta, cara en el teléfono, aviso al salón, contingencia manual registrada y una caché que avisa cuando está vieja. Ese recorrido se diseña después de observar tres salidas reales. Se vende a directores que ya sintieron el miedo, con garantías por escrito y a un precio que no compita con SAE en lo barato, sino que se justifique por lo que SAE no hace en la reja. El primer hito no es la Fase 1A con tests en verde: es **un director real que firme un piloto con el precio de salida ya pactado**. Con eso, la arquitectura v2.0 (pool de tarjetas, Modo Apagón, anti bus-factor) es el plan correcto para crecer después. Sin eso, es una muy buena especificación de un negocio que todavía no existe.

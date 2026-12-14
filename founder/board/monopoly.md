@@ -1,32 +1,32 @@
 # Lente Monopolio
-Score: 4/10 | Vote: FUND IF
+Score: 3 | Vote: FUND IF
 
 ## Lo que es fuerte
 
-- **Empieza por un mercado pequeño y concreto.** Maternales, guarderías y kínderes privados de una sola ciudad es el tipo de nicho que la lente Monopolio busca: lo bastante chico para que un solo jugador pueda quedarse con una parte grande antes de expandirse. El tamaño real está sin medir (ver preguntas).
-- **Costos de cambio una vez instalado.** Cuando un colegio tiene a todas sus familias registradas, con fotos, terceros aprobados y tarjetas emitidas, cambiar de proveedor significa volver a registrar a todo el mundo. Eso no es un monopolio, pero sí un foso pequeño que crece con cada familia.
-- **Un diseño que da confianza.** La doble aprobación, la revocación instantánea, la auditoría y que la tarjeta solo guarde el hash del token son decisiones de seguridad que un director puede entender y que un competidor improvisado tal vez no copie bien. Si se cuida, eso puede convertirse en marca: "el sistema en el que confían los kínderes".
-- **Economía unitaria de las tarjetas.** Vender a $10–$15 algo que cuesta $1.20–$2.50 deja margen en los ingresos recurrentes que pagan los padres.
+- **Un ángulo que nadie reclama.** Según la búsqueda previa, ningún competidor tiene doble aprobación parental ni foco en kínderes. Eso es el germen de un mercado pequeño que se puede dominar: el retiro de niños que todavía no se van solos, en planteles privados pequeños.
+- **Ejecución técnica más seria.** Modo Apagón, caché con indicador de frescura, auditoría append-only y validación visual obligatoria son know-how operativo del contexto venezolano (cortes de luz y señal) que un competidor extranjero no trae de fábrica.
+- **Riesgo de caja bajo.** ~$305 antes de pagarse solo (CFO) significa que el experimento es barato; lo caro es el tiempo del fundador.
+- **Sobre la junta anterior:** el rediseño respondió bien a las preocupaciones operativas (fundador en el camino crítico, plan de fallo, persona única), pero no respondió a las que le importan a esta lente: sigue sin nicho geográfico elegido, sin foso escrito para el año 3 y sin ningún canal probado hacia el comprador.
 
-## Lo que lo mataría (las 3 principales, la más peligrosa primero)
+## Lo que lo mataría (los 3 principales, el más peligroso primero)
 
-1. **No hay secreto ni una tecnología 10 veces mejor.** Las piezas (tarjeta NFC, foto, teléfono Android, aviso por WebSocket a una TV) son conocidas y baratas. La mejora es incremental frente a lo que el colegio ya haga hoy, y eso todavía nadie lo sabe. Un desarrollador local, o un proveedor de software escolar que ya esté dentro del colegio, puede copiar la Fase 1 en meses. Con eso, la pregunta de qué frena a un copión en el mes seis queda sin respuesta.
-2. **No hay distribución, solo producto.** Hoy no hay ningún colegio en producción ni en conversación. Un solo fundador hace arquitectura, desarrollo, emisión de tarjetas y ventas en la calle. No hay un plan de cómo llegan los primeros 100 colegios ni de cuánto cuesta cada uno, y el piloto gratis de 60 días alarga el ciclo de venta.
-3. **El fundador es el cuello de botella y el punto único de falla.** Solo el Super-Admin (el fundador) codifica tarjetas. Eso escala mal y, en un producto de seguridad infantil, una caída, una tarjeta mal emitida o la ausencia del fundador en hora pico pueden destruir la confianza, que es el único activo durable que este negocio podría construir.
+1. **El incumbente ya está dentro del colegio.** Sistemas SAE dice tener 700–900 instituciones en Venezuela con app de representantes, control de acceso y carnet QR; Carnet Plus ya ofrece "pickup" con QR. El panel repite "ya pago un sistema escolar". Y el propio diseño trae un importador desde SAE: el producto se apoya en el sistema del rival. Si SAE agrega doble aprobación y un lector en portería, la ventaja desaparece en el mes seis. Hoy no hay tecnología 10x mejor, ni efecto de red, ni escala, ni marca: hay una función, y una función se copia.
+2. **No hay distribución.** Cero colegios en conversación, cero porterías visitadas, un solo fundador que también construye y opera. No se sabe cómo llegan los primeros 100 colegios ni cuánto cuesta cada uno (el CFO no cuenta horas de venta). En el panel simulado, nadie aceptó pagar, y "no ven el problema" subió de 5 a 6: el mercado aún no siente el dolor que el producto resuelve.
+3. **El mercado pequeño no está definido, y el alcance crece en vez de enfocarse.** "Caracas, luego Latinoamérica y EE. UU." no es un mercado que se pueda dominar. Los kínderes de menos de 60 alumnos pierden con el piso de $75 y los de 40 pierden plata con 3 h de soporte; no se sabe cuántos de 60+ existen ni dónde. Mientras tanto, la Fase 1 sumó nueve bloques antes de tener un solo cliente.
 
 ## Las preguntas que le haría al fundador
 
-- ¿Qué sabes tú sobre el retiro escolar en Caracas que los demás no saben? ¿Por qué nadie lo ha resuelto ya, y por qué ahora?
-- ¿Qué usan hoy los kínderes y quién más vende algo parecido a tu alcance? (`/founder-competitors`)
-- ¿Cuántos kínderes privados hay en Caracas y cuál es el subconjunto más pequeño (una zona, una red de colegios, un tipo de colegio) del que puedes tener la mayoría en 12 meses?
-- ¿Cómo llegan los primeros 10 colegios y luego los primeros 100? ¿Cuánto cuesta cada uno en tiempo y en dinero? (`/founder-cfo`)
-- ¿Pagaría un director la suscripción y aceptarían los padres trasladarla a la mensualidad? (`/founder-consumer`)
-- ¿Qué construyes que se vuelva más valioso con cada colegio que entra (datos, integraciones, una red de padres que reconocen la tarjeta) y que un copión no pueda clonar?
-- ¿Cómo dejas de ser el único que puede emitir tarjetas sin abrir un hueco de seguridad?
+- ¿Cuál es el secreto? ¿Qué sabe usted sobre el retiro en kínderes de Caracas que SAE y Carnet Plus no saben?
+- ¿Cuál es el mercado pequeño exacto: qué zona, cuántos kínderes privados de 60+ alumnos, y qué porcentaje puede tener en 12 meses? (Abierto; responde /founder-competitors con un conteo por zona y /founder-consumer con el perfil del director.)
+- ¿Qué le impide a SAE copiar la doble aprobación en seis meses, y qué hace usted si lo hace? ¿Es SAE un canal (socio/integración) o un rival?
+- ¿Cómo llegan los primeros 10 colegios, quién los presenta, y cuántas horas de venta cuesta cada uno? (Abierto; /founder-cfo debe sumar las horas de venta.)
+- ¿Qué foso tendrá en el año 3: red de padres que se mueven entre colegios, datos de auditoría, marca de "kínder seguro"? Escríbalo.
+- ¿Por qué ahora?
 
 ## Si FUND IF: las condiciones
 
-1. **Nombrar el secreto o el foso por escrito** antes de escribir más código: qué tendrá el negocio en el año 3 que un competidor con el mismo stack no pueda tener.
-2. **Elegir un nicho para dominar** (zona o tipo de colegio, con su número de colegios contado) y comprometerse a quedarse con la mayoría antes de pensar en otras ciudades o en EE. UU.
-3. **Probar la distribución antes de pulir el producto:** cartas de intención o un precio aceptado por al menos un director antes del piloto, y el piloto con una fecha de conversión a pago ya pactada.
-4. **Un plan para sacar al fundador del camino crítico** de emisión y soporte en hora pico, con su costo estimado en `/founder-cfo`.
+1. **Nicho escrito:** una zona de Caracas y un tipo de plantel (por ejemplo, kínderes privados de 60+ alumnos) con un conteo real, antes de escribir más código.
+2. **Distribución probada en la calle:** visitar al menos 3 porterías y conseguir que al menos 1 director real acepte por escrito un piloto con el precio de salida ya pactado. Sin esto, PASS.
+3. **Posición frente a SAE decidida:** o integración/canal con SAE, o una razón escrita de por qué un colegio con SAE pagaría además por esto.
+4. **Foso del año 3 escrito** en una página, con la métrica que demostraría que se está construyendo (por ejemplo, % de kínderes de la zona elegida).
+5. **Fase 1 recortada** a lo mínimo que el piloto necesita para medir las tres metas del tablero.
