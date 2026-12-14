@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Con menos de 60 niños mi portera conoce a cada mamá, cada abuela y cada chofer, y cuando mandan a otra persona me escriben por WhatsApp; eso hoy me funciona sin costo. Pagar $75 al mes mínimo más unos $360 de activación y teléfono por algo que ya resuelvo es plata que le quito a sueldos y alquiler.",
+  "objection": "Si lo cargo a la mensualidad los padres me van a preguntar por qué sube por una tarjetica, y si no lo cargo me sale de mi bolsillo; además el día que una abuela llegue sin tarjeta ni celular igual termino resolviendo yo en la puerta, solo que ahora con un trámite más.",
+  "would_change_my_mind": "Que los propios padres lo pidan en la reunión de representantes y acepten pagarlo aparte, o que no haya mínimo mensual ni activación para un plantel chiquito como el mío.",
+  "price_too_cheap": 0.25,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}

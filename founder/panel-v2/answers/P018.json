@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Con menos de 60 niños el mínimo de $75 al mes, más $5 por alumno y $110 del teléfono, es plata que no tengo y no puedo pasarles a los padres este año sin arriesgar que otra familia se vaya. Además en un maternal chiquito la portera conoce a cada mamá y a cada abuelo de vista.",
+  "objection": "Lo que cuesta. Si para pagarlo tengo que subir la mensualidad aunque sea un poquito, la junta de padres no lo aprueba, y yo sola no lo puedo absorber.",
+  "would_change_my_mind": "Que el piloto salga de verdad gratis, tarjetas incluidas, y que después el precio para un maternal pequeño no tenga mínimo de $75, sino algo como $1 por alumno sin activación, así lo puedo presentar a socios y padres sin tocar la mensualidad.",
+  "price_too_cheap": 0.25,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}

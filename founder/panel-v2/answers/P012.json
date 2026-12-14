@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Hoy la salida la resuelvo con WhatsApp y con que la portera conoce las caras, y no me cuesta nada. Después del piloto serían unos $90 al mes más $300 de activación y $110 del teléfono, que es plata que sale de sueldos y alquiler, y no puedo subir la mensualidad por esto sin que alguna familia se vaya.",
+  "objection": "Que el piloto es gratis pero lo que viene después no: la activación y el teléfono de golpe, y tener que convencer al dueño y a los padres de pagar más por algo que hoy hacemos con WhatsApp. Y si el teléfono de portería se queda sin batería o se daña a la hora de la salida, ¿quién responde?",
+  "would_change_my_mind": "Que no haya activación ni teléfono que pagar al continuar (todo incluido en la mensualidad por alumno) y que el precio baje a alrededor de $1 por alumno, para poder meterlo en la mensualidad sin que se note.",
+  "price_too_cheap": 0.25,
+  "price_cheap": 0.5,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}

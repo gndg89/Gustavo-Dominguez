@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a cada familia por nombre y las autorizaciones nos llegan por WhatsApp o por escrito; nunca hemos tenido un problema en la salida. No voy a meter tarjetas, un teléfono nuevo y otra mensualidad para arreglar algo que no está roto.",
+  "objection": "Ya pago un sistema escolar y no quiero otro proveedor más; además el dueño no va a aprobar otro gasto ni subirle la mensualidad a los padres por esto, y aunque el piloto sea gratis, me toca pagar las tarjetas y montar una jornada de registro con todas las familias.",
+  "would_change_my_mind": "Que pase un incidente real en la salida o que los padres mismos lo pidan en una reunión; o que venga integrado con el sistema escolar que ya pago, sin otro proveedor ni otra factura.",
+  "price_too_cheap": 0.25,
+  "price_cheap": 0.5,
+  "price_expensive": 1,
+  "price_too_expensive": 1.5
+}

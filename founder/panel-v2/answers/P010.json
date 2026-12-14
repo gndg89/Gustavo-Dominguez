@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason": "Desde el susto con el papá que no tenía permiso necesito poder demostrarle a las familias que en la reja nadie se lleva a un niño sin autorización, y un piloto de seis semanas que solo me cuesta las tarjetas lo puedo probar sin arriesgar la caja. Pero solo firmo el piloto; pagar los $5 por alumno más el teléfono de $110 después lo decido viendo cómo va la cola de carros.",
+  "reason_code": "need",
+  "objection": "Lo hace una sola persona: si mañana desaparece o se enferma, ¿quién me repone una tarjeta o arregla el teléfono el día que falle en plena salida? Los 30 días de aviso me dejan con una lista impresa, pero vuelvo a estar como antes.",
+  "would_change_my_mind": "Que me den el nombre y teléfono de un segundo responsable que pueda atender el servicio si el fundador no está, y ver funcionando la salida en otro maternal de Caracas antes de cobrar la activación.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

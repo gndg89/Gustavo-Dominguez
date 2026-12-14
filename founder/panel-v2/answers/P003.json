@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Con 40 niños el mínimo de $75 al mes me sale casi a $1.90 por alumno, y si seguimos después del piloto son otros $200 de activación más $110 del teléfono; eso es plata que compite con sueldos y alquiler. Además mi portera ya conoce a casi todos los padres, así que no puedo justificarle al dueño subir la mensualidad por esto.",
+  "objection": "Que termine pagando un mínimo pensado para kínderes más grandes, con más de $300 de entrada, por resolver algo que hoy manejamos a mano, y que las fotos de mis familias queden en un servicio que no conozco aunque me lo pongan por escrito.",
+  "would_change_my_mind": "Que el piloto me salga en cero de verdad y que el precio sea por alumno sin mínimo, sin activación ni teléfono aparte, para poder pasarlo a la mensualidad con menos de un dólar por familia.",
+  "price_too_cheap": 0.25,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2.0
+}

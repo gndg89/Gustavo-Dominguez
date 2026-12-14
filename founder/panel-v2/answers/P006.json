@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "La señora Carmen en la puerta conoce a cada mamá, papá y abuelo, y cuando viene alguien distinto la familia nos escribe por WhatsApp o manda la nota firmada; en años no hemos tenido un susto. No voy a meter otro proveedor y otro cobro cuando estoy cuidando que ninguna familia más se vaya por la mensualidad.",
+  "objection": "Ya pago un sistema escolar y no quiero otro proveedor más; al final esos $75 o más al mes, más activación y teléfono, salen de la mensualidad, y además tendría que convencer a los padres de pagar tarjetas de $8 y a la portera de usar un teléfono para algo que hoy funciona.",
+  "would_change_my_mind": "Que los mismos padres lo pidieran en la reunión de representantes, o que pasara un incidente real con un niño entregado a quien no era, aquí o en un kínder vecino.",
+  "price_too_cheap": 0.3,
+  "price_cheap": 0.5,
+  "price_expensive": 1,
+  "price_too_expensive": 1.5
+}

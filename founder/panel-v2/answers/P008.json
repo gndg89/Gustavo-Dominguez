@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Me preocupa la salida y me gusta lo de los dos padres autorizando, pero con 40 y pico niños igual pago el mínimo de $75 al mes, más $5 por alumno y $110 del teléfono si sigo. Eso es casi un mes de lo que yo gano al año repartido en cuotas, y no lo puedo pasar a la mensualidad sin que los padres se quejen.",
+  "objection": "El mínimo de $75 castiga a los planteles chiquitos como el mío; hoy resuelvo con WhatsApp, la portera que conoce a todos y la cédula, y eso no me cuesta nada.",
+  "would_change_my_mind": "Que no haya mínimo para maternales de menos de 60 niños y que no me cobren la activación ni el teléfono de una sola vez al terminar el piloto, sino repartido en meses.",
+  "price_too_cheap": 0.3,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}

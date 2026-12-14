@@ -1,6 +1,7 @@
-Pick-up Kid Card: control de retiro para maternales y kínderes privados de Caracas.
-Cada adulto que puede retirar a un niño tiene una tarjeta NFC con su foto. En la puerta, la portera la acerca a un teléfono Android y ve la cara y el carro de esa persona; el salón del niño recibe el aviso en su televisor.
-Los padres se registran desde su celular con su foto. Para autorizar a un abuelo, un chofer o una niñera hacen falta los dos padres, y cualquiera de los dos puede quitar el permiso al instante.
-Precio: $3 por alumno al mes, más $300 de activación (configuración, teléfono Android para la portería y 2 tarjetas por familia). Las tarjetas extra o de reposición cuestan $12 y las pagan los padres.
-Piloto de 60 días sin costo de software: solo se pagan las tarjetas.
+Pick-up Kid Card: salida segura llave en mano para maternales y kínderes privados de Caracas. Nosotros lo operamos: hacemos la jornada de registro de las familias, emitimos y reponemos todas las tarjetas y entrenamos a la portera; su secretaría no carga fotos ni programa tarjetas.
+En la puerta, la portera acerca la tarjeta NFC del adulto a un teléfono Android y ve su cara y su carro; el salón recibe el aviso en su televisor. Para autorizar a un abuelo, chofer o niñera hacen falta los dos padres, y cualquiera de los dos puede quitar el permiso.
+Funciona sin internet: el teléfono de portería descarga las fotos y los permisos antes de la salida. Si un padre olvida la tarjeta, muestra un código QR desde su celular; si no tiene ni eso, la portera verifica foto y cédula con autorización de la dirección y queda registrado.
+Por escrito: los datos y fotos son del kínder, la tarjeta no guarda datos personales y todo se borra en 72 horas hábiles si lo piden. Si el servicio cerrara, el kínder recibe 30 días de aviso, la exportación completa y la lista de autorizados para imprimir.
+Precio: $1.50 por alumno al mes (mínimo $75 al mes), más una activación de $5 por alumno y el teléfono de portería al costo ($110); ambos se cobran solo si el kínder continúa después del piloto. Tarjetas extra o de reposición: $8, las pagan los padres.
+Piloto de 6 semanas sin costo de software ni para los padres (el kínder paga las tarjetas al costo, descontadas de la activación si continúa), con metas medidas pactadas el primer día. Si no se cumplen, retiramos todo sin penalidad y borramos los datos.
 (Las preguntas de precio se refieren al precio por alumno al mes.)

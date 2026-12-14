@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Me parece interesante y el piloto gratis ayuda, pero yo no firmo esto sola: tengo que llevarlo al dueño y a la junta de padres porque cambia la rutina de salida y a los padres les toca pagar tarjetas. Eso no se resuelve en un mes, y antes de proponerlo necesito estar segura de que no nos deja colgados en la puerta.",
+  "objection": "Dicen que funciona sin internet, pero ¿y si se va la luz a la hora de la salida? El teléfono tendrá batería, pero el televisor del salón no prende, y si la portera se enreda con veinte carros en cola y un papá sin tarjeta, el problema es mío frente a los padres.",
+  "would_change_my_mind": "Ver el sistema funcionando en otro kínder de Caracas durante un corte de luz real, y que ustedes mismos se lo presenten al dueño y a la junta de padres para que la decisión no recaiga solo en mí.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

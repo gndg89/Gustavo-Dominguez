@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Hana",
+  "age": 47,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 8000,
+  "behaviour": "Ya tiene software escolar",
+  "behaviour_how": "Paga un sistema de gestión (cobranza, notas, app de representantes) y prefiere que todo esté en un mismo proveedor.",
+  "objection": "Mi portera conoce a todas las familias; nunca hemos tenido un problema",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P002",
+  "name": "Sol",
+  "age": 49,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 11000,
+  "behaviour": "Preocupada por la seguridad",
+  "behaviour_how": "Ha vivido o escuchado de un susto en la salida (un tercero desconocido, padres separados en conflicto) y quiere poder demostrar control.",
+  "objection": "Lo hace una sola persona; ¿qué pasa si mañana desaparece?",
+  "habit": "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+ },
+ {
+  "id": "P003",
+  "name": "Yusuf",
+  "age": 41,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 7000,
+  "behaviour": "Cuida cada dólar",
+  "behaviour_how": "Todo gasto en dólares compite con sueldos y alquiler; solo paga lo que puede trasladar a la mensualidad sin perder familias.",
+  "objection": "¿Dónde quedan las fotos y los datos de mis familias?",
+  "habit": "tienes unos 40 niños de 1 a 5 años y la salida es entre 12:00 y 12:30"
+ },
+ {
+  "id": "P004",
+  "name": "Quinn",
+  "age": 57,
+  "segment": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+  "income": 40000,
+  "behaviour": "Tradicional",
+  "behaviour_how": "Confía en que la portera conoce a todas las familias y en la autorización por WhatsApp o por escrito; no ve un problema que resolver.",
+  "objection": "Mi portera conoce a todas las familias; nunca hemos tenido un problema",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P005",
+  "name": "Lina",
+  "age": 59,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 9000,
+  "behaviour": "Desconfía de proveedores nuevos",
+  "behaviour_how": "Ha visto proveedores desaparecer; pide referencias de otros colegios antes de firmar nada.",
+  "objection": "Lo hace una sola persona; ¿qué pasa si mañana desaparece?",
+  "habit": "en los salones hay televisores que casi no se usan"
+ },
+ {
+  "id": "P006",
+  "name": "Farah",
+  "age": 52,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 6000,
+  "behaviour": "Tradicional",
+  "behaviour_how": "Confía en que la portera conoce a todas las familias y en la autorización por WhatsApp o por escrito; no ve un problema que resolver.",
+  "objection": "Ya pago un sistema escolar; no quiero otro proveedor más",
+  "habit": "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+ },
+ {
+  "id": "P007",
+  "name": "Oscar",
+  "age": 47,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 16000,
+  "behaviour": "Cuida cada dólar",
+  "behaviour_how": "Todo gasto en dólares compite con sueldos y alquiler; solo paga lo que puede trasladar a la mensualidad sin perder familias.",
+  "objection": "Si un padre olvida la tarjeta, ¿le niego el niño? Eso me crea un problema en la puerta",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P008",
+  "name": "Noah",
+  "age": 45,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 12000,
+  "behaviour": "Preocupada por la seguridad",
+  "behaviour_how": "Ha vivido o escuchado de un susto en la salida (un tercero desconocido, padres separados en conflicto) y quiere poder demostrar control.",
+  "objection": "$3 por alumno al mes no lo puedo subir a la mensualidad sin quejas de los padres",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P009",
+  "name": "Daniel",
+  "age": 35,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 7000,
+  "behaviour": "Ya tiene software escolar",
+  "behaviour_how": "Paga un sistema de gestión (cobranza, notas, app de representantes) y prefiere que todo esté en un mismo proveedor.",
+  "objection": "Si un padre olvida la tarjeta, ¿le niego el niño? Eso me crea un problema en la puerta",
+  "habit": "tienes unos 120 niños en dos turnos y dos personas en la puerta"
+ },
+ {
+  "id": "P010",
+  "name": "Min",
+  "age": 47,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 7000,
+  "behaviour": "Preocupada por la seguridad",
+  "behaviour_how": "Ha vivido o escuchado de un susto en la salida (un tercero desconocido, padres separados en conflicto) y quiere poder demostrar control.",
+  "objection": "Lo hace una sola persona; ¿qué pasa si mañana desaparece?",
+  "habit": "a la hora de la salida hay una cola de carros en la calle y la portera entrega a los niños por la reja"
+ },
+ {
+  "id": "P011",
+  "name": "Owen",
+  "age": 47,
+  "segment": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+  "income": 31000,
+  "behaviour": "Adopta tecnología pronto",
+  "behaviour_how": "Le gusta mostrar a los padres que el kínder es moderno y prueba herramientas nuevas si son fáciles.",
+  "objection": "Si un padre olvida la tarjeta, ¿le niego el niño? Eso me crea un problema en la puerta",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P012",
+  "name": "Ada",
+  "age": 47,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 5000,
+  "behaviour": "Cuida cada dólar",
+  "behaviour_how": "Todo gasto en dólares compite con sueldos y alquiler; solo paga lo que puede trasladar a la mensualidad sin perder familias.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+  "habit": "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera"
+ },
+ {
+  "id": "P013",
+  "name": "Selin",
+  "age": 57,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 4000,
+  "behaviour": "Decide en consenso",
+  "behaviour_how": "Consulta con socios o con la junta de padres antes de cualquier cambio que toque la mensualidad o la rutina de salida.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+  "habit": "en los salones hay televisores que casi no se usan"
+ },
+ {
+  "id": "P014",
+  "name": "Levi",
+  "age": 50,
+  "segment": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+  "income": 24000,
+  "behaviour": "Cuida cada dólar",
+  "behaviour_how": "Todo gasto en dólares compite con sueldos y alquiler; solo paga lo que puede trasladar a la mensualidad sin perder familias.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+  "habit": "tienes unos 40 niños de 1 a 5 años y la salida es entre 12:00 y 12:30"
+ },
+ {
+  "id": "P015",
+  "name": "Ivy",
+  "age": 40,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 8000,
+  "behaviour": "Ya tiene software escolar",
+  "behaviour_how": "Paga un sistema de gestión (cobranza, notas, app de representantes) y prefiere que todo esté en un mismo proveedor.",
+  "objection": "Ya pago un sistema escolar; no quiero otro proveedor más",
+  "habit": "a la hora de la salida hay una cola de carros en la calle y la portera entrega a los niños por la reja"
+ },
+ {
+  "id": "P016",
+  "name": "Kai",
+  "age": 54,
+  "segment": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+  "income": 25000,
+  "behaviour": "Tradicional",
+  "behaviour_how": "Confía en que la portera conoce a todas las familias y en la autorización por WhatsApp o por escrito; no ve un problema que resolver.",
+  "objection": "Si un padre olvida la tarjeta, ¿le niego el niño? Eso me crea un problema en la puerta",
+  "habit": "a la hora de la salida hay una cola de carros en la calle y la portera entrega a los niños por la reja"
+ },
+ {
+  "id": "P017",
+  "name": "Marcus",
+  "age": 46,
+  "segment": "Directora asalariada de un kínder privado (decide junto al dueño)",
+  "income": 5000,
+  "behaviour": "Tradicional",
+  "behaviour_how": "Confía en que la portera conoce a todas las familias y en la autorización por WhatsApp o por escrito; no ve un problema que resolver.",
+  "objection": "Ya pago un sistema escolar; no quiero otro proveedor más",
+  "habit": "a la hora de la salida hay una cola de carros en la calle y la portera entrega a los niños por la reja"
+ },
+ {
+  "id": "P018",
+  "name": "Nico",
+  "age": 33,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 11000,
+  "behaviour": "Decide en consenso",
+  "behaviour_how": "Consulta con socios o con la junta de padres antes de cualquier cambio que toque la mensualidad o la rutina de salida.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+  "habit": "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+ },
+ {
+  "id": "P019",
+  "name": "Gabriel",
+  "age": 60,
+  "segment": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+  "income": 9000,
+  "behaviour": "Desconfía de proveedores nuevos",
+  "behaviour_how": "Ha visto proveedores desaparecer; pide referencias de otros colegios antes de firmar nada.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+  "habit": "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+ },
+ {
+  "id": "P020",
+  "name": "Callum",
+  "age": 48,
+  "segment": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+  "income": 36000,
+  "behaviour": "Adopta tecnología pronto",
+  "behaviour_how": "Le gusta mostrar a los padres que el kínder es moderno y prueba herramientas nuevas si son fáciles.",
+  "objection": "Ya pago un sistema escolar; no quiero otro proveedor más",
+  "habit": "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+ }
+]

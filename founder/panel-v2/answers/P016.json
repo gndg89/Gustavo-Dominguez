@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a todas las familias desde hace años y la autorización por WhatsApp o por escrito nos funciona; nunca hemos tenido un incidente en la salida. No veo para qué meter tarjetas, teléfonos y televisores en algo que ya resuelvo.",
+  "objection": "En la hora pico, con la cola de carros en la calle, cualquier paso extra en la reja me forma un tranque; y si un papá llega sin tarjeta y sin celular, me toca llamar a la dirección y demorar la entrega, y el reclamo me cae a mí.",
+  "would_change_my_mind": "Que pase un incidente real de entrega a la persona equivocada en mi plantel o en uno cercano, o que los propios padres me lo pidan en la reunión de representantes.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}

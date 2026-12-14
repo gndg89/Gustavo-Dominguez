@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Ya pago un sistema escolar y no quiero otro proveedor más, otra factura y otro teléfono en la portería; en un maternal chiquito como el mío la portera conoce a cada mamá, papá y chofer de vista. La cola de carros es molesta, pero eso no me lo arregla una tarjeta, y con el mínimo de $75 al mes más activación y teléfono es un gasto fijo que no tengo cómo subirle a la mensualidad ahora.",
+  "objection": "Es un proveedor más aparte de mi sistema de gestión, y por menos de 60 niños pagaría el mínimo de $75 al mes más unos $300 de arranque por algo que hoy resuelve mi portera conociendo a las familias.",
+  "would_change_my_mind": "Que venga integrado dentro del sistema escolar que ya pago, con una sola factura, o que mi proveedor actual lo ofrezca como módulo.",
+  "price_too_cheap": 0.3,
+  "price_cheap": 0.6,
+  "price_expensive": 1.0,
+  "price_too_expensive": 1.75
+}

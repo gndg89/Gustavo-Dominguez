@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Lo de la salida me quita el sueño desde aquel susto con un papá separado, y poder enseñar quién autorizó a quién me da control que hoy no tengo. Entro al piloto porque no me cuesta software ni le cobro nada a los padres; después del piloto, ya veremos.",
+  "objection": "Lo hace una sola persona; si mañana desaparece me quedo con un teléfono y unas tarjetas que no sirven. Y después del piloto son como $360 de golpe entre activación y teléfono, más $75 al mes que no le puedo subir a la mensualidad sin arriesgar que se me vaya otra familia.",
+  "would_change_my_mind": "Que la activación y el teléfono se puedan pagar en cuotas, o que otro kínder de Caracas que conozca me diga que lleva meses usándolo sin problemas.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

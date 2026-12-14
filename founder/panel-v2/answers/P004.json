@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a todas las familias y los padres me avisan por WhatsApp cuando manda a la abuela o al chofer; en tantos años nunca hemos tenido un problema. No veo por qué meter tarjetas, teléfonos y televisores para algo que ya funciona.",
+  "objection": "Es complicarle la salida a la portera y a los padres para resolver un problema que yo no tengo, y al final si el piloto gusta me toca pagar activación, teléfono y una mensualidad más que tendría que justificar o pasarle a los representantes.",
+  "would_change_my_mind": "Que me pase un susto real en la puerta, o que los mismos representantes me lo pidan porque otros kínderes de la zona ya lo tienen.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 0.75,
+  "price_expensive": 1.25,
+  "price_too_expensive": 2
+}
