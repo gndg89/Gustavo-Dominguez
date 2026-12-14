@@ -1,0 +1,9 @@
+:{$PORT:8080} {
+	root * /srv
+	encode gzip
+	# El service worker y la página siempre frescos; así una nueva versión llega al teléfono.
+	header /sw.js Cache-Control "no-cache"
+	header / Cache-Control "no-cache"
+	header /index.html Cache-Control "no-cache"
+	file_server
+}
