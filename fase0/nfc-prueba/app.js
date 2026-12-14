@@ -64,7 +64,7 @@ async function asegurarLectura() {
     lector = new NDEFReader();
     await lector.scan();
     lector.addEventListener("reading", alLeer);
-    lector.addEventListener("readingerror", () => mostrarError("No se pudo leer la tarjeta. Acérquela otra vez."));
+    lector.addEventListener("readingerror", alFallar);
     $("btnEscanear").textContent = "Leyendo tarjetas…";
     $("btnEscanear").disabled = true;
     return true;
@@ -154,10 +154,18 @@ function mostrarDesconocida() {
   b.textContent = "ROJO · TARJETA DESCONOCIDA";
   $("ficha").hidden = true;
 }
-function mostrarError(msg) {
+// Chrome detectó un chip NFC pero no pudo leerlo como NDEF: pasa con tarjetas
+// bancarias, de transporte o de acceso, o si la tarjeta se retiró muy rápido.
+async function alFallar() {
   const b = $("banner");
   b.className = "banner espera";
-  b.textContent = msg;
+  b.textContent = "Se detectó un chip NFC, pero no se pudo leer";
+  $("ficha").hidden = true;
+  $("tiempo").textContent = "Si es bancaria, de transporte o de acceso, es normal: no es compatible. Con una NTAG215, déjela quieta 1 segundo.";
+  await tx("lecturas", "readwrite", (s) => s.add({
+    hora: new Date().toISOString(), resultado: "ERROR_LECTURA", ms: null,
+    enLinea: navigator.onLine, nombre: "", serie: "", simulada: false,
+  }));
 }
 
 // ---------- Registro ----------
@@ -240,18 +248,19 @@ function percentil(ordenados, q) {
 async function pintarResultados() {
   const todasL = await todas("lecturas");
   const ls = todasL.filter((l) => !l.simulada);
-  const ms = ls.map((l) => l.ms).sort((a, b) => a - b);
+  const ms = ls.filter((l) => l.ms != null).map((l) => l.ms).sort((a, b) => a - b);
   const sinRed = ls.filter((l) => !l.enLinea).length;
   $("stats").innerHTML = "";
   for (const [t, v] of [
-    ["Lecturas", ls.length], ["Mediana", percentil(ms, 0.5) + " ms"], ["p95", percentil(ms, 0.95) + " ms"],
+    ["Lecturas", ms.length], ["Mediana", percentil(ms, 0.5) + " ms"], ["p95", percentil(ms, 0.95) + " ms"],
     ["Máximo", (ms.at(-1) || 0) + " ms"], ["Sin señal", sinRed],
     ["Desconocidas", ls.filter((l) => l.resultado === "DESCONOCIDA").length],
+    ["Fallidas", ls.filter((l) => l.resultado === "ERROR_LECTURA").length],
   ]) { const d = document.createElement("div"); d.innerHTML = `<b></b>`; d.firstChild.textContent = v; d.append(t); $("stats").append(d); }
   const tb = $("log"); tb.innerHTML = "";
   for (const l of todasL.slice().reverse()) {
     const tr = document.createElement("tr");
-    for (const v of [new Date(l.hora).toLocaleTimeString(), `${l.resultado} ${l.nombre}${l.simulada ? " (simulada)" : ""}`, l.ms, l.enLinea ? "sí" : "no"]) {
+    for (const v of [new Date(l.hora).toLocaleTimeString(), `${l.resultado} ${l.nombre}${l.simulada ? " (simulada)" : ""}`, l.ms ?? "—", l.enLinea ? "sí" : "no"]) {
       const td = document.createElement("td"); td.textContent = v; tr.append(td);
     }
     tb.append(tr);
@@ -295,7 +304,12 @@ $("btnEscanear").onclick = asegurarLectura;
 (async () => {
   pintarRed();
   if (!hayNfc()) avisar("Este navegador no tiene Web NFC. Use Chrome en Android, con NFC encendido.");
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    // Cuando llega una versión nueva, recargar una vez para usarla.
+    const habia = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (habia) location.reload(); });
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
   db = await abrirDb();
   await cargarPersonas();
 })();

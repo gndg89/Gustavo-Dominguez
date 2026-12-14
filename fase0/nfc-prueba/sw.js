@@ -1,5 +1,5 @@
 // Guarda la aplicación para que abra en modo avión. Los datos viven en IndexedDB.
-const CACHE = "nfc-prueba-v2";
+const CACHE = "nfc-prueba-v3";
 const ARCHIVOS = ["./", "index.html", "app.js", "app.css", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
