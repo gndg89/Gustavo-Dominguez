@@ -1,0 +1,18 @@
+{
+  "business": "Pick-up Kid Card (kínderes privados de Caracas)",
+  "unit": "alumno-mes",
+  "price": 1.50,
+  "variable": [
+    {"label": "Tiempo del fundador: soporte, emisión y visitas (ESTIMADO 3 h/mes por kínder de 60 alumnos a $25/h)", "cost": 1.25}
+  ],
+  "fixed_monthly": [
+    {"label": "Infraestructura compartida: Railway, base de datos, almacenamiento de fotos (punto medio de $20-$60)", "cost": 40}
+  ],
+  "startup": [
+    {"label": "Teléfono Android NFC para el primer piloto, adelantado hasta cobrar la activación", "cost": 110},
+    {"label": "Lote de tarjetas NTAG215 de prueba (punto medio de $30-$60)", "cost": 45}
+  ],
+  "days_per_month": 1,
+  "plan_per_day": 1200,
+  "ramp_per_day": [0, 0, 60, 60, 120, 120, 180, 240, 300, 360, 420, 480]
+}
