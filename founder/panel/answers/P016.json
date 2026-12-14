@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a cada familia desde hace años y cuando viene alguien distinto los padres me avisan por WhatsApp o por escrito; nunca hemos tenido un problema serio en la reja. Con 150 niños eso son $450 al mes más los $300, y no veo qué me resuelve que no tenga ya.",
+  "objection": "Si un padre olvida la tarjeta o se le daña el teléfono a la portera, ¿le niego el niño? Me arma una discusión en la puerta con la cola de carros esperando, y encima los padres se van a quejar de pagar $12 por tarjeta.",
+  "would_change_my_mind": "Que me pase un susto real con un retiro no autorizado, o que varios padres del plantel me lo pidan y acepten pagarlo ellos dentro de la mensualidad.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

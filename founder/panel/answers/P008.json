@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Me gusta la idea porque el susto en la salida es real y quiero poder demostrar control, pero $3 por niño son casi $180 al mes para mí, más $300 de entrada, y no lo puedo subir a la mensualidad sin que los padres se quejen. Hoy lo resuelvo con el WhatsApp y una lista en la puerta, y aunque es imperfecto no me cuesta nada.",
+  "objection": "Que no lo puedo pagar yo y tampoco lo puedo pasar a los padres; además me preocupa que se acaben los 60 días de piloto, ya tenga a todos registrados y me toque pagar los $300 y la mensualidad sin poder echar para atrás.",
+  "would_change_my_mind": "Un precio de $1 por alumno, o una tarifa fija baja para planteles pequeños, sin los $300 de activación o con ellos incluidos en el piloto.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

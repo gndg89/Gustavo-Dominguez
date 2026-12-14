@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No voy a poner las fotos de mis familias, sus carros y quién puede llevarse a cada niño en un sistema que no sé dónde guarda los datos ni quién los ve. Además son $120 al mes más $300 de entrada para 40 niños, y eso sale de la misma caja que los sueldos; con la salida que tenemos, la portera y la lista en papel nos funcionan.",
+  "objection": "¿Dónde quedan las fotos y los datos de mis familias, quién tiene acceso y qué pasa con todo eso si la empresa cierra o le roban el teléfono a la portera? Y después, cómo le explico a los padres que la mensualidad sube $3 y encima tienen que pagar $12 por cada tarjeta extra.",
+  "would_change_my_mind": "Que me muestren por escrito dónde se guardan los datos, que se borren cuando el niño se va, y que otro kínder de Caracas que conozco lo esté usando sin problemas; con eso le propongo al dueño el piloto.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

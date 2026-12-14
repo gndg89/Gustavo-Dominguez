@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "El susto en la reja me tiene buscando algo así, pero no puedo montar la seguridad de mis niños sobre un sistema que hace una sola persona; si se cae un viernes a la salida, la portera vuelve al cuaderno y yo quedo peor ante los padres. Además, con unos 50 niños son $150 al mes más $300, y eso tengo que pasarlo a la mensualidad y justificarlo.",
+  "objection": "Lo hace una sola persona: si mañana desaparece o deja de dar soporte, me quedo con un teléfono, unas tarjetas y los datos y fotos de mis familias en manos de nadie.",
+  "would_change_my_mind": "Ver que ya funciona en dos o tres maternales que yo conozca, con un respaldo por escrito de qué pasa con el servicio y los datos si él no puede seguir, y que la salida siga funcionando sin internet o sin el teléfono.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2.5,
+  "price_too_expensive": 4
+}

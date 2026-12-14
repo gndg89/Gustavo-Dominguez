@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "other",
+  "reason": "Me gusta enseñarle a los padres que el kínder está al día, y un piloto de 60 días donde solo pago tarjetas es poco riesgo, así que lo pruebo en una sede. Pero entro al piloto, no al contrato: después de los 60 días lo decido con números.",
+  "objection": "Ya le pago a un sistema escolar y esto es otro proveedor más; a $3 por niño con 200 alumnos son $600 al mes, y no puedo subir la mensualidad por esto cuando ya se me fueron dos familias este año. Si no se conecta con lo que ya tengo, a la larga sobra.",
+  "would_change_my_mind": "Que se integre con mi sistema escolar actual o que el precio por alumno baje a unos $1,50 para poder absorberlo sin tocar la mensualidad.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1.5,
+  "price_expensive": 3,
+  "price_too_expensive": 5
+}

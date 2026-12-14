@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Me cansé de recibir WhatsApps a última hora diciendo que hoy busca la abuela o el chofer, y a los padres les va a gustar ver que el kínder tiene algo moderno. Con 60 días sin pagar software lo pruebo, pero los $3 por niño los paso a la mensualidad o no hay trato.",
+  "objection": "Si un papá llega sin la tarjeta, ¿qué hace la portera, le niega el niño? Eso me arma un problema en la puerta, y si la solución es dejar pasar a cualquiera sin tarjeta, entonces la tarjeta no sirve de nada.",
+  "would_change_my_mind": "Que el día 61 los padres se quejen por pagar $12 por tarjetas o porque la portera los hizo esperar; si la puerta se vuelve más lenta que hoy, lo quito.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1.5,
+  "price_expensive": 3.5,
+  "price_too_expensive": 5
+}

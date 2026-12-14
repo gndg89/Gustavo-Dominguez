@@ -1,0 +1,95 @@
+{
+ "n": 20,
+ "seed": 631030,
+ "customer": {
+  "business": "Pick-up Kid Card: control de retiro con tarjeta NFC y foto para maternales y kínderes",
+  "target": "Dueñas, dueños y directoras de maternales, guarderías y kínderes privados de Caracas, que deciden qué servicios contrata el plantel y cuánto sube la mensualidad",
+  "where": "Caracas, Venezuela",
+  "age": [
+   30,
+   62
+  ],
+  "segments": [
+   {
+    "name": "Directora asalariada de un kínder privado (decide junto al dueño)",
+    "share": 0.35,
+    "income": [
+     3000,
+     9000
+    ]
+   },
+   {
+    "name": "Dueña-directora de un maternal o guardería pequeña (menos de 60 niños)",
+    "share": 0.4,
+    "income": [
+     6000,
+     18000
+    ]
+   },
+   {
+    "name": "Dueño o administrador de un kínder mediano o de varias sedes (60 a 300 niños)",
+    "share": 0.25,
+    "income": [
+     15000,
+     40000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Cuida cada dólar",
+    "share": 0.22,
+    "how": "Todo gasto en dólares compite con sueldos y alquiler; solo paga lo que puede trasladar a la mensualidad sin perder familias."
+   },
+   {
+    "name": "Tradicional",
+    "share": 0.18,
+    "how": "Confía en que la portera conoce a todas las familias y en la autorización por WhatsApp o por escrito; no ve un problema que resolver."
+   },
+   {
+    "name": "Preocupada por la seguridad",
+    "share": 0.15,
+    "how": "Ha vivido o escuchado de un susto en la salida (un tercero desconocido, padres separados en conflicto) y quiere poder demostrar control."
+   },
+   {
+    "name": "Ya tiene software escolar",
+    "share": 0.15,
+    "how": "Paga un sistema de gestión (cobranza, notas, app de representantes) y prefiere que todo esté en un mismo proveedor."
+   },
+   {
+    "name": "Adopta tecnología pronto",
+    "share": 0.1,
+    "how": "Le gusta mostrar a los padres que el kínder es moderno y prueba herramientas nuevas si son fáciles."
+   },
+   {
+    "name": "Decide en consenso",
+    "share": 0.1,
+    "how": "Consulta con socios o con la junta de padres antes de cualquier cambio que toque la mensualidad o la rutina de salida."
+   },
+   {
+    "name": "Desconfía de proveedores nuevos",
+    "share": 0.1,
+    "how": "Ha visto proveedores desaparecer; pide referencias de otros colegios antes de firmar nada."
+   }
+  ],
+  "objections": [
+   "$3 por alumno al mes no lo puedo subir a la mensualidad sin quejas de los padres",
+   "Mi portera conoce a todas las familias; nunca hemos tenido un problema",
+   "¿Y si se cae el internet o la luz justo a la hora de la salida?",
+   "Ya pago un sistema escolar; no quiero otro proveedor más",
+   "Los padres no van a registrarse con foto ni a cargar con otra tarjeta",
+   "Lo hace una sola persona; ¿qué pasa si mañana desaparece?",
+   "¿Dónde quedan las fotos y los datos de mis familias?",
+   "Si un padre olvida la tarjeta, ¿le niego el niño? Eso me crea un problema en la puerta"
+  ],
+  "habits": [
+   "tienes unos 40 niños de 1 a 5 años y la salida es entre 12:00 y 12:30",
+   "a la hora de la salida hay una cola de carros en la calle y la portera entrega a los niños por la reja",
+   "los padres te escriben por WhatsApp cuando mandan a la abuela, al chofer o a la niñera",
+   "tienes unos 120 niños en dos turnos y dos personas en la puerta",
+   "en los salones hay televisores que casi no se usan",
+   "este año dos familias se fueron del país y cuidas que nadie más se vaya por la mensualidad"
+  ]
+ },
+ "pitch": "Pick-up Kid Card: control de retiro para maternales y kínderes privados de Caracas.\nCada adulto que puede retirar a un niño tiene una tarjeta NFC con su foto. En la puerta, la portera la acerca a un teléfono Android y ve la cara y el carro de esa persona; el salón del niño recibe el aviso en su televisor.\nLos padres se registran desde su celular con su foto. Para autorizar a un abuelo, un chofer o una niñera hacen falta los dos padres, y cualquiera de los dos puede quitar el permiso al instante.\nPrecio: $3 por alumno al mes, más $300 de activación (configuración, teléfono Android para la portería y 2 tarjetas por familia). Las tarjetas extra o de reposición cuestan $12 y las pagan los padres.\nPiloto de 60 días sin costo de software: solo se pagan las tarjetas.\n(Las preguntas de precio se refieren al precio por alumno al mes.)"
+}

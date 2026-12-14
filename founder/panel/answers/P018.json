@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Con unos 50 niños serían $150 al mes más $300 de entrada, y eso sale de la mensualidad que estoy cuidando para que no se me vaya otra familia. Hoy la portera conoce a todos los que retiran y no he tenido un problema que justifique ese gasto, y menos sin pasarlo por los socios y la junta de padres.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida? Si la portera depende del teléfono y el televisor del salón y eso falla, tengo una cola de padres en la puerta y vuelvo a la lista en papel, pero pagando.",
+  "would_change_my_mind": "Que funcione sin internet ni luz con un respaldo claro, y que el costo lo absorba algo que no toque la mensualidad, por ejemplo que la junta de padres lo pida y acepte pagarlo aparte.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

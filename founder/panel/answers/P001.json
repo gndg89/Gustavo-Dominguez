@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a todas las familias y cuando mandan a la abuela o al chofer los padres me avisan por WhatsApp; nunca hemos tenido un problema. No voy a meter otro proveedor y otra app aparte del sistema que ya pagamos, ni subirle la mensualidad a los padres por algo que hoy funciona.",
+  "objection": "Ya tenemos un sistema de gestión con app de representantes; no quiero un proveedor más, otro registro para los padres y tarjetas que se pierden y que tengo que explicar por qué cuestan $12. Además el dueño me va a preguntar para qué gastar $300 si nunca ha pasado nada.",
+  "would_change_my_mind": "Que funcione dentro del sistema escolar que ya usamos (mismo proveedor, misma app de representantes), o que haya un incidente real de retiro en un kínder de la zona y los padres lo empiecen a pedir.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

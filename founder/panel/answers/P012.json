@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason": "Hoy la portera conoce a las familias y los padres me avisan por WhatsApp, y eso funciona aunque se vaya la luz. No le voy a proponer al dueño $300 de activación más $3 por niño cada mes, que hay que subir a la mensualidad, por un sistema que depende del internet y de un teléfono justo a la hora de la salida.",
+  "reason_code": "trust",
+  "objection": "¿Y si se cae el internet o la luz a las 12 con veinte niños en la puerta? La portera se queda sin ver nada y volvemos a la lista en papel, pero ya pagando. Además, los padres se van a quejar de pagar $12 por cada tarjeta extra para el chofer o la abuela.",
+  "would_change_my_mind": "Ver que funciona sin internet y sin luz (con batería y datos guardados en el teléfono) durante el piloto gratis en mi propia puerta, y que no tenga que pagar los $300 de activación por adelantado sino después de que los padres lo acepten.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3.5
+}

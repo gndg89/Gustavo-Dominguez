@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Con 50 niños son $150 al mes más $300 de entrada, y eso es casi lo que le pago a una maestra auxiliar. No puedo subir la mensualidad por esto sin que las familias se quejen, y hoy los padres me avisan por WhatsApp y la portera conoce a todo el mundo.",
+  "objection": "Si un papá o el abuelo olvida la tarjeta, ¿qué hago, le niego el niño en la puerta? Me arma un lío con la familia y al final termino entregándolo igual, así que la tarjeta no me resuelve nada.",
+  "would_change_my_mind": "Que el costo lo absorban los padres directamente sin pasar por mi mensualidad, sin los $300 de activación, y que haya una forma clara de resolver en la puerta cuando alguien olvida la tarjeta.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

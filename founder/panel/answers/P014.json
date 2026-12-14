@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Con 40 niños son $120 al mes más $300 de entrada, y eso compite con un sueldo; no lo voy a pagar por un sistema que depende de internet y de luz justo a la hora de la salida, cuando hoy mi portera ya conoce a casi todos los padres de vista.",
+  "objection": "¿Y si se cae el internet o se va la luz entre 12:00 y 12:30? Me quedo con 40 niños en la puerta, padres apurados y un teléfono que no muestra nada, y la culpa es mía, no de la empresa.",
+  "would_change_my_mind": "Que funcione sin internet (con la lista guardada en el teléfono y batería de respaldo) y que me dejen hacer el piloto sin pagar tarjetas ni los $300, para ver si los padres lo valoran lo suficiente como para aceptarlo en la mensualidad.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Nuestra portera conoce a cada familia y cuando viene alguien distinto la mamá manda un WhatsApp o una nota firmada; nunca hemos tenido un problema. No voy a pedirle al dueño $300 más una cuota por alumno para algo que ya funciona, justo cuando cuido que nadie más se vaya por la mensualidad.",
+  "objection": "Ya pago un sistema escolar y no quiero otro proveedor más; además esto termina saliendo de la mensualidad, y los $12 por tarjeta extra los van a ver los padres como otro cobro del colegio.",
+  "would_change_my_mind": "Que fuera parte del sistema escolar que ya pagamos, sin activación y sin cobrarle nada aparte a los padres, o que nos pasara un incidente real de retiro en el plantel.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

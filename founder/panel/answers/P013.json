@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No puedo dejar la salida de los niños en manos de un teléfono que depende del internet y de la luz; aquí se va la luz y la portera tiene que seguir entregando niños. Además, yo sola no decido: tendría que llevarlo al dueño y a la junta de padres, y eso no pasa en un mes.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida? No dice qué pasa en ese caso, y si la portera se queda sin la foto, volvemos a la lista de papel pero con padres molestos porque pagaron una tarjeta de $12.",
+  "would_change_my_mind": "Que me demuestren que funciona sin internet y con el teléfono en batería durante un corte, y que el piloto no le cobre nada a los padres para poder presentarlo a la junta sin tocar la mensualidad.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1.5,
+  "price_expensive": 3,
+  "price_too_expensive": 5
+}

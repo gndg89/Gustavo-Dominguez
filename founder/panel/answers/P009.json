@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "convenience",
+  "reason": "Ya pago un sistema de gestión con app de representantes y no quiero otro proveedor más, otro teléfono en la puerta y otra app que los padres tengan que bajar. Con 120 niños son $360 al mes más los $300, y eso no lo apruebo yo sola: se lo tengo que vender al dueño, y hoy en la puerta los conocemos a todos.",
+  "objection": "Si un padre olvida la tarjeta o la pierde, ¿qué hago, le niego el niño? Mis dos porteras van a terminar entregándolo igual y el sistema no sirvió para nada, o me arman un escándalo en la puerta a la hora de salida.",
+  "would_change_my_mind": "Que funcione dentro del sistema escolar que ya pago (o se integre con él) y que tenga un plan B claro para cuando el padre llega sin tarjeta, por ejemplo verificar con la foto en el teléfono o un código desde su celular.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3.5
+}

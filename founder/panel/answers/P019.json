@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No conozco a nadie que lo use y ya he visto proveedores desaparecer con la plata de la activación; además, cualquier costo nuevo termina en la mensualidad y este año ya se me fueron dos familias. Hoy mi portera conoce a cada mamá y a cada chofer por su cara, y eso no se cae.",
+  "objection": "¿Y si se cae el internet o la luz justo a la hora de la salida? Me quedo con una cola de padres en la puerta y un teléfono que no sirve, y encima con $300 pagados a una empresa que el año que viene a lo mejor ya no existe.",
+  "would_change_my_mind": "Que otras dos o tres directoras de maternales de Caracas que yo conozca me digan que lo llevan usando meses sin problemas, y que me expliquen claro cómo funciona sin internet ni luz.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

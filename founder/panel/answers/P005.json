@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "No conozco a nadie que lo use y no voy a meter a los padres a registrarse y comprar tarjetas para algo que mañana puede desaparecer. Además, con 50 niños son unos $150 al mes más $300 de entrada, y eso para mí es muchísimo; la portera conoce a los padres de vista.",
+  "objection": "Lo hace una sola persona. Si se enferma o se va del país, me quedo con un teléfono, unas tarjetas que pagaron los padres y un montón de reclamos en la puerta.",
+  "would_change_my_mind": "Que dos o tres maternales de Caracas que yo conozca lo estén usando hace meses y me digan que funciona y que el señor responde, y que el piloto no me cueste nada a mí ni a los padres.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Nuestra portera conoce a cada familia por su nombre y, si viene otra persona, los padres avisan por WhatsApp o por escrito; nunca hemos tenido un problema en la reja. Ya pago un sistema escolar y no voy a meterle al dueño otro proveedor, otro teléfono y más cobros a los padres por algo que hoy funciona.",
+  "objection": "Ya pago un sistema escolar; no quiero otro proveedor más. Además los padres se van a quejar de pagar $12 por tarjeta y, si el teléfono de la portería falla o se va la luz, la cola de carros en la calle se hace peor.",
+  "would_change_my_mind": "Que pasara un incidente real de un niño entregado a quien no debía, o que el dueño o varias familias me lo pidieran directamente.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}

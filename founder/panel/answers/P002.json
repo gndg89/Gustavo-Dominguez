@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "La seguridad en la salida me quita el sueño, pero no voy a poner la puerta de mi maternal en manos de un sistema que depende de una sola persona. Además, con unos 50 niños son unos $150 al mes más $300 de entrada, y eso no lo puedo absorber yo ni pasarlo a la mensualidad cuando ya se me fueron dos familias este año.",
+  "objection": "Si el que hace esto desaparece o se va del país como tantos, me quedo con un teléfono y unas tarjetas que no sirven, los padres acostumbrados a un sistema que ya no existe y yo quedando mal frente a ellos. ¿Y dónde quedan las fotos de mis niños y sus padres?",
+  "would_change_my_mind": "Ver que otros maternales de Caracas que conozco lo llevan usando meses sin fallas, y un compromiso por escrito de que si el servicio se cae me quedo con los datos y la portería sigue funcionando con la lista en papel; con eso haría el piloto.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3.5
+}

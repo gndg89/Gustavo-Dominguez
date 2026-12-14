@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Mi portera conoce a todas las familias y cuando mandan a la abuela o al chofer los padres me avisan por WhatsApp; nunca hemos tenido un problema. Con 150 niños serían unos $450 al mes más $300 de entrada, y eso no lo gasto en arreglar algo que no está roto.",
+  "objection": "No veo el problema que resuelve, y además tendría que subir la mensualidad o comérmelo yo; los padres se van a quejar de pagar $12 por una tarjeta y de tener que registrarse con foto.",
+  "would_change_my_mind": "Que pase un incidente de verdad, que alguien intente llevarse a un niño sin permiso, o que varias familias me lo pidan y estén dispuestas a pagarlo en la mensualidad.",
+  "price_too_cheap": 0.5,
+  "price_cheap": 1,
+  "price_expensive": 2,
+  "price_too_expensive": 3
+}
