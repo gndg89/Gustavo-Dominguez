@@ -1,0 +1,74 @@
+# Fase 0a · Prueba técnica NFC (código desechable)
+
+La junta v3 aprobó este paso antes de la Fase 1 (`founder/board.md`). La prueba responde una sola pregunta:
+
+> **¿Un Android barato lee una tarjeta NTAG215 y muestra la foto del adulto en menos de 3 s, de día y sin señal?**
+
+No es la Fase 1. No hay servidor, ni HMAC, ni varios colegios: todo vive en el teléfono, en IndexedDB. Cuando termine la prueba, este código se tira y solo se guardan los números.
+
+## Qué hace
+
+- **Registro:** pide nombre, parentesco, placa, niños y foto (la toma con la cámara y la reduce a 600 px). Al acercar una tarjeta en blanco, guarda su número de serie y graba el token de prueba `sp0.<id>`.
+- **Portería:** al acercar una tarjeta aparece la foto grande, el nombre, el parentesco y la placa, con un banner VERDE, ROJO (revocada) o ROJO (desconocida). Mide los milisegundos desde que Chrome entrega la lectura hasta que la pantalla queda pintada, y vibra.
+- **Resultados:** muestra la cantidad de lecturas, la mediana, el p95 y el máximo en ms, cuántas lecturas fueron sin señal y cuántas tarjetas desconocidas. Las lecturas se descargan en CSV.
+- **Modo avión:** después de abrirla una vez con señal, la aplicación vuelve a abrir sin internet.
+
+## Qué necesitas
+
+- Un teléfono Android con NFC, Chrome 89 o más nuevo, y NFC encendido. Mejor si es **el teléfono barato que usarías en la portería**.
+- De 3 a 5 tarjetas **NTAG215** en blanco. También sirven NTAG213 o NTAG216.
+- Abrirla por **HTTPS** o desde `localhost`: Web NFC no funciona en una página `http://` normal.
+
+## Cómo abrirla en el teléfono
+
+**Opción A: con un cable USB, sin publicar nada en internet.**
+
+1. En la computadora, dentro de esta carpeta:
+
+   ```bash
+   python3 -m http.server 8000
+   ```
+
+2. Activa la depuración USB en el teléfono, conéctalo y en Chrome de la computadora abre `chrome://inspect/#devices`.
+3. En *Port forwarding*, agrega `8000` → `localhost:8000`.
+4. En el Chrome del teléfono abre `http://localhost:8000`. Chrome trata `localhost` como seguro, así que Web NFC funciona.
+
+**Opción B: publicada por HTTPS** (Railway, GitHub Pages o cualquier hosting estático). Son 5 archivos estáticos y no hay datos en el servidor. Las fotos que registres nunca salen del teléfono.
+
+## Protocolo de la prueba (unos 30 minutos)
+
+1. Registra 3 personas con foto y vincula una tarjeta a cada una. Revoca a una.
+2. **Con señal, en interior:** 20 lecturas alternando las tarjetas.
+3. **En modo avión:** cierra Chrome, vuelve a abrirla y haz 20 lecturas más.
+4. **A pleno sol, a la hora de salida:** 20 lecturas. Anota si el banner y la foto se distinguen sin hacer sombra con la mano.
+5. **Tiempo físico:** graba en video, en cámara lenta, 5 lecturas con otro teléfono. Cuenta desde que la tarjeta toca el teléfono hasta que aparece la foto. La aplicación no ve ese tramo (el sistema tarda en detectar la tarjeta), así que solo el video lo mide.
+6. **Tarjeta desconocida:** acerca una tarjeta sin vincular y comprueba que sale ROJO.
+7. Descarga el CSV y llena la tabla de abajo.
+
+## Resultados (a llenar)
+
+| Medida | Meta | Resultado |
+| --- | --- | --- |
+| Modelo del teléfono y precio | barato | |
+| Mediana en ms (aplicación), con señal | — | |
+| Mediana en ms (aplicación), en modo avión | — | |
+| p95 en ms (aplicación) | — | |
+| Tiempo total con video (toque → foto), peor de 5 | **< 3 000 ms** | |
+| Lecturas fallidas o repetidas de 60 | 0–2 | |
+| ¿Se lee a pleno sol sin sombra? | sí | |
+| ¿Abre en modo avión después de cerrar Chrome? | sí | |
+| ¿Dónde tiene que apoyarse la tarjeta? (zona de la antena) | — | |
+
+**Si pasa:** se cumple la pregunta técnica, y esta misma pantalla sirve de demostración en las visitas a porterías y directores (Fase 0b).
+**Si no pasa:** antes de la Fase 1 hay que decidir otro lector (USB o Bluetooth) u otro teléfono.
+
+## Probado aquí
+
+En Chromium de escritorio, con un lector NFC simulado, se comprobó:
+
+- el registro y la vinculación (token grabado y número de serie);
+- el banner VERDE, el ROJO por revocación y el ROJO por tarjeta desconocida, este último leído por número de serie;
+- la medición en ms y las estadísticas;
+- que la aplicación abre sin red.
+
+Falta lo que solo se prueba en un teléfono real: la antena NFC, el tiempo físico, el sol y el modo avión de Android.

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>PequePass · Prueba NFC (Fase 0a)</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <strong>PequePass · prueba NFC</strong>
+  <span id="red" class="pill">…</span>
+</header>
+
+<p id="aviso" class="aviso" hidden></p>
+
+<nav>
+  <button data-tab="porteria" class="activa">Portería</button>
+  <button data-tab="registro">Registro</button>
+  <button data-tab="resultados">Resultados</button>
+</nav>
+
+<!-- PORTERÍA -->
+<section id="porteria">
+  <button id="btnEscanear" class="grande">Empezar a leer tarjetas</button>
+  <div id="banner" class="banner espera">Acerque una tarjeta</div>
+  <div id="ficha" hidden>
+    <img id="fFoto" alt="Foto del adulto">
+    <div>
+      <h2 id="fNombre"></h2>
+      <p id="fParentesco"></p>
+      <p id="fPlaca" class="placa"></p>
+      <p id="fNinos"></p>
+    </div>
+  </div>
+  <p id="tiempo" class="tiempo"></p>
+</section>
+
+<!-- REGISTRO -->
+<section id="registro" hidden>
+  <form id="formPersona">
+    <label>Nombre <input name="nombre" required></label>
+    <label>Parentesco <input name="parentesco" placeholder="Madre, abuelo, chofer…"></label>
+    <label>Vehículo y placa <input name="placa" placeholder="Corolla gris · AB123CD"></label>
+    <label>Niños que retira <input name="ninos" placeholder="Sofía (Maternal A)"></label>
+    <label>Foto <input name="foto" type="file" accept="image/*" capture="user" required></label>
+    <button class="grande">Guardar y vincular tarjeta</button>
+  </form>
+  <p id="estadoVinculo" class="aviso" hidden></p>
+  <h3>Personas registradas</h3>
+  <ul id="lista"></ul>
+</section>
+
+<!-- RESULTADOS -->
+<section id="resultados" hidden>
+  <div id="stats" class="stats"></div>
+  <button id="btnCsv">Descargar CSV</button>
+  <button id="btnBorrarLog" class="secundario">Borrar lecturas</button>
+  <table>
+    <thead><tr><th>Hora</th><th>Resultado</th><th>ms</th><th>Red</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
