@@ -11,8 +11,9 @@ Responde a la condición de la junta v2.0 (`founder/board.md`): **un solo recorr
 3. La portera **compara la cara** (validación visual obligatoria) y marca los niños → "Anunciar".
 4. El salón recibe el aviso en su pantalla (TV o el teléfono de la maestra) con un cronómetro.
 5. La maestra entrega y la portera marca "Entregado". Queda en la bitácora.
-6. **Si no hay tarjeta o no lee:** la portera busca al niño por nombre, verifica la foto y la cédula y marca **"Retiro manual"** con el motivo. Queda registrado como contingencia.
-7. **Si se va el internet:** todo lo anterior funciona igual con la lista descargada. Arriba se ve siempre `🟢 En línea · hace 4 s` o `🟡 Sin señal · lista de 11:52`. Después de 15 min sin señal sale un aviso amarillo fijo: *"Lista con más de 15 min: confirme revocaciones recientes con la Dirección"*.
+6. **Si un padre titular olvida la tarjeta:** abre `/padres/qr` en su celular (funciona sin datos) y muestra un QR que cambia cada 30 s. La portera lo escanea con la cámara y ve la misma foto y el mismo banner; la validación visual sigue siendo obligatoria.
+7. **Si no hay ni tarjeta ni QR, o no lee:** la portera busca al niño por nombre, verifica la foto y la cédula y marca **"Retiro manual"** con el motivo. Queda registrado como contingencia.
+8. **Si se va el internet:** todo lo anterior funciona igual con la lista descargada. Arriba se ve siempre `🟢 En línea · hace 4 s` o `🟡 Sin señal · lista de 11:52`. Después de 15 min sin señal sale un aviso amarillo fijo: *"Lista con más de 15 min: confirme revocaciones recientes con la Dirección"*.
 
 ## 2. Qué entra y qué no
 
@@ -27,7 +28,8 @@ Responde a la condición de la junta v2.0 (`founder/board.md`): **un solo recorr
 | `BACKUP_SUPER_ADMIN` | **Entra** | Es solo un rol; cuesta casi nada y responde a "depende de una persona" |
 | Bitácora append-only + `validation_ms` + tablero del piloto | **Entra, mínimo** | Sin medición no hay piloto que cobrar |
 | Doble aprobación de terceros | **Entra "en mesa"** | Se registra la aprobación de **ambos** titulares en la jornada de registro (presencial o firma) y el sistema la exige; sin portal de padres todavía. La revocación la hace Dirección en 1 clic cuando cualquiera de los padres lo pide |
-| Portal de padres, autorregistro, QR TOTP, pase de un uso | **Fase 2** | La junta lo pidió fuera; el retiro manual cubre la tarjeta olvidada |
+| QR rotativo (TOTP) para padres titulares | **Entra** (decisión del fundador) | Plan B más rápido que el retiro manual para la tarjeta olvidada. Requiere un acceso mínimo de padres: solo activar la cuenta y ver el QR |
+| Portal de padres completo, autorregistro, pase QR de un uso para terceros | **Fase 2** | La aprobación es en mesa; los terceros sin tarjeta usan el retiro manual |
 | Kiosco de registro | **Fase 2** | La jornada se hace con el formulario de administración (cámara del teléfono) |
 | Importador SAE/Colegia/Educasis | **Fase 2**; queda **una plantilla CSV** | Un formato, no cuatro |
 | Exportación ZIP + borrado certificado | **Fase 2** (exportación CSV simple entra) | Se promete por escrito; el borrado se puede hacer con un script auditado durante el piloto |
@@ -57,7 +59,8 @@ pequepass/
 │   ├── security/
 │   │   ├── auth.py               # JWT en cookie HttpOnly, roles, dependencia current_actor
 │   │   ├── tenancy.py            # dependencia school_scope: TODA consulta filtra por school_id
-│   │   └── card_tokens.py        # sp1.<uuid>.<hmac12>: generar (solo plataforma), verificar, hash
+│   │   ├── card_tokens.py        # sp1.<uuid>.<hmac12>: generar (solo plataforma), verificar, hash
+│   │   └── totp.py               # secreto cifrado, clave del día, verificación ±1 ventana
 │   ├── services/
 │   │   ├── storage.py            # StorageService: local privado / S3-R2 con URL firmada ≤ 15 min
 │   │   ├── gate.py               # resolver escaneo, registrar eventos, idempotencia
@@ -68,7 +71,8 @@ pequepass/
 │   ├── routers/                  # uno por área (ver §5)
 │   ├── templates/                # Jinja2 + HTMX
 │   └── static/
-│       ├── gate/                 # gate.js (Web NFC + IndexedDB + cola), sw.js (service worker)
+│       ├── gate/                 # gate.js (Web NFC + cámara QR + IndexedDB + cola), sw.js (service worker)
+│       ├── padres/               # qr.js (TOTP en el navegador), sw.js: el QR funciona sin datos
 │       └── vendor/               # htmx, tailwind (copia local: la portería debe cargar sin internet)
 ├── scripts/
 │   ├── seed_demo.py
@@ -79,6 +83,17 @@ pequepass/
 Dos decisiones técnicas que importan para la promesa "funciona sin internet":
 - **Service worker** en `/porteria`: sin él, si el teléfono recarga la página sin señal, la portería queda en blanco. El HTML, JS, CSS y las fotos de la jornada se guardan en la caché del navegador.
 - **El teléfono nunca tiene la clave HMAC.** Sin conexión, la portería compara el **SHA-256 del texto leído** con los hashes de la lista descargada. Si se roba el teléfono, no se pueden fabricar tarjetas.
+
+### Cómo funciona el QR sin internet sin poner secretos permanentes en la portería
+
+TOTP necesita que quien verifica conozca el secreto. Si la portería guardara los secretos de todos los padres, un teléfono robado permitiría fabricar QR válidos para siempre. Por eso:
+
+- Cada titular tiene un `totp_secret` (cifrado en la base de datos con `cryptography`).
+- Cada día se deriva una **clave del día**: `day_key = HMAC-SHA256(totp_secret, "AAAA-MM-DD")`. El código QR es un TOTP de 30 s calculado con `day_key`.
+- El celular del padre guarda el secreto y calcula la clave del día él mismo. La **portería solo recibe en la jornada las claves de hoy** de los titulares activos.
+- Un teléfono de portería robado sirve, como máximo, para el resto de ese día, y la validación visual de la cara sigue siendo obligatoria. Al revocar a un titular o reportar el teléfono, la siguiente jornada ya no trae su clave.
+- Contenido del QR: `pq1.<person_id>.<código de 6 dígitos>`. Se acepta la ventana actual ±1 (tolerancia al reloj). Si el mismo código del mismo titular se usa dos veces en la misma ventana, la portería lo marca como **repetido** (posible captura de pantalla reenviada) y exige confirmación manual.
+- El reloj del celular del padre debe estar en hora automática; la pantalla del QR muestra un aviso si detecta un desfase mayor a 60 s respecto a la última hora del servidor que vio.
 
 ## 4. Esquema inicial (`0001_inicial`)
 
@@ -154,12 +169,20 @@ pickup_event (                                   -- append-only: sin UPDATE ni D
   id uuid PK, school_id FK NOT NULL, client_scan_uuid uuid NOT NULL,
   student_id FK NOT NULL, authorized_person_id FK NULL,
   event_type varchar NOT NULL CHECK (event_type IN ('ANNOUNCED','DELIVERED','DENIED')),
-  auth_method varchar NOT NULL CHECK (auth_method IN ('NFC','MANUAL_CONTINGENCY')),
+  auth_method varchar NOT NULL CHECK (auth_method IN ('NFC','QR_TOTP','MANUAL_CONTINGENCY')),
   manual_reason varchar, validation_ms int,      -- de la lectura a la decisión, medido en el teléfono
   occurred_at timestamptz NOT NULL,              -- hora real del teléfono (también offline)
   received_at timestamptz NOT NULL DEFAULT now(), synced_from_offline bool NOT NULL,
   gate_operator_id FK staff_user NOT NULL,
   UNIQUE (school_id, client_scan_uuid, student_id, event_type))   -- idempotencia de la cola
+
+parent_login (                                   -- acceso mínimo de un titular: activar y ver su QR
+  id uuid PK, school_id FK NOT NULL, authorized_person_id FK UNIQUE NOT NULL,   -- solo si is_parent_holder
+  login_phone_or_email varchar NOT NULL, password_hash varchar,
+  totp_secret_enc bytea NOT NULL, consent_accepted_at timestamptz,
+  activation_token_hash char(64), activation_expires_at timestamptz, activated_at timestamptz,
+  is_active bool NOT NULL DEFAULT true, created_at,
+  UNIQUE (school_id, login_phone_or_email))
 
 audit_log (                                      -- append-only
   id bigserial PK, school_id uuid NULL, actor varchar NOT NULL, action varchar NOT NULL,
@@ -168,7 +191,7 @@ audit_log (                                      -- append-only
 
 Para que "append-only" sea cierto (y no solo una promesa): en PostgreSQL la migración crea un trigger que rechaza `UPDATE` y `DELETE` sobre `pickup_event` y `audit_log`, y el usuario de la app no tiene esos permisos. En SQLite, el mismo efecto con triggers `RAISE(ABORT)`.
 
-Fuera de la Fase 1: `parent_account`, `card_request`, `dynamic_qr_token`, `pickup_session` (un "anuncio" agrupa por `client_scan_uuid`, no hace falta otra tabla) y `feature_flags`.
+Fuera de la Fase 1: autorregistro de padres, `card_request`, `dynamic_qr_token`, `pickup_session` (un "anuncio" agrupa por `client_scan_uuid`, no hace falta otra tabla) y `feature_flags`.
 
 ## 5. Contratos de endpoints
 
@@ -210,6 +233,18 @@ Autenticación: cookie HttpOnly con JWT (`actor_type`, `actor_id`, `role`, `scho
 
 Sin señal, la decisión VERDE/ROJO la toma `gate.js` con la lista guardada; el ROJO por bloqueo hecho **después** de la última descarga no se puede ver hasta sincronizar. Por eso existe el aviso de 15 min, y por eso el texto de la garantía debe decir "al instante **con conexión**".
 
+**Padres titulares** (acceso mínimo; la cuenta la crea Dirección en la jornada de registro)
+
+| Método y ruta | Entrada | Salida / efecto |
+| --- | --- | --- |
+| `POST /c/{school}/personas/{id}/acceso-padre` (`SCHOOL_ADMIN`) | teléfono o correo del titular | crea `parent_login` y devuelve un enlace de activación de un uso (vence en 72 h) para enviar por WhatsApp; 409 si la persona no es titular |
+| `POST /padres/activar` | token del enlace, contraseña, aceptación del consentimiento | activa la cuenta; registra `consent_accepted_at` y `AuditLog` |
+| `POST /padres/login` · `POST /padres/logout` | credenciales | cookie HttpOnly |
+| `GET /padres/qr` | — | página instalable con el QR que cambia cada 30 s y una barra de tiempo; funciona sin datos después de la primera carga |
+| `GET /api/padres/semilla` | — | el secreto TOTP para el navegador del titular, **una vez por dispositivo** y registrado en `AuditLog` |
+
+En la portería, `POST /api/c/{school}/escaneo` acepta también `{qr}`: verifica el código con la clave del día y responde igual que con una tarjeta. La jornada (`GET /api/c/{school}/jornada`) añade `totp_day_keys:[{person_id, day_key}]` solo para el día en curso.
+
 **Pantalla del salón** (TV o teléfono de maestra, sin usuario: token de dispositivo)
 
 | Método y ruta | Entrada | Salida / efecto |
@@ -230,8 +265,9 @@ Sin señal, la decisión VERDE/ROJO la toma `gate.js` con la lista guardada; el 
 8. **Append-only:** `UPDATE` o `DELETE` sobre `pickup_event` y `audit_log` fallan en la base de datos.
 9. **Pantalla:** sin latido 30 s, la portería recibe el aviso.
 10. **Emergencia y piloto:** la página de emergencia responde 200 e incluye los revocados recientes; el tablero calcula bien adopción, latencia media y cero incidentes con datos sembrados.
+11. **QR TOTP:** el código de la ventana actual da VERDE con la foto del titular; un código fuera de ±1 ventana falla; un código calculado con la clave de ayer falla; un titular revocado o con `parent_login` inactivo da ROJO; el mismo código usado dos veces en la misma ventana se marca como repetido; la jornada no trae claves de días futuros ni de no titulares; un no titular no puede recibir acceso de padre (409).
 
-Lo que pytest **no** prueba y se valida a mano en el teléfono real: lectura y escritura Web NFC con NTAG215, recarga de `/porteria` en modo avión y el tiempo real en la reja.
+Lo que pytest **no** prueba y se valida a mano en el teléfono real: lectura y escritura Web NFC con NTAG215, recarga de `/porteria` y de `/padres/qr` en modo avión, lectura del QR con la cámara bajo el sol y el tiempo real en la reja.
 
 ## 7. Orden de construcción
 
@@ -239,13 +275,15 @@ Lo que pytest **no** prueba y se valida a mano en el teléfono real: lectura y e
 2. Plataforma y pool: lotes, grabado (Web NFC + simulador), asignación, vinculación (test 3).
 3. Datos del colegio: CSV, personas con foto, autorizaciones con aprobación, revocación (tests 2, 4, 5).
 4. Portería en línea: escaneo, eventos, WebSocket y pantallas (tests 6, 9).
-5. Portería offline: jornada, IndexedDB, cola, service worker, indicador (test 7) y **prueba en modo avión en el teléfono**.
-6. Emergencia, exportación y tablero del piloto (test 10). `seed_demo.py` con 1 colegio, 2 salones, hermanos en salones distintos y 10 tarjetas en el pool.
+5. Padres y QR: activación, `/padres/qr`, verificación en línea y con la clave del día (test 11).
+6. Portería offline: jornada, IndexedDB, cola, service worker, indicador (test 7) y **prueba en modo avión en el teléfono**.
+7. Emergencia, exportación y tablero del piloto (test 10). `seed_demo.py` con 1 colegio, 2 salones, hermanos en salones distintos y 10 tarjetas en el pool.
 
-## 8. Lo que tienes que decidir
+## 8. Decisiones tomadas
 
-- **Doble aprobación "en mesa"** (registrada por Dirección con evidencia) en lugar del portal de padres: ¿te sirve para el piloto?
-- **Una sola portería por colegio** en la Fase 1: ¿el primer kínder tiene una sola reja de salida?
-- **Lista imprimible en HTML** en lugar de PDF generado en el servidor.
+- **Doble aprobación en mesa:** Dirección registra la aprobación de ambos titulares con evidencia; el sistema exige dos titulares distintos. Sin portal de aprobación hasta la Fase 2.
+- **Una sola portería por colegio** en la Fase 1.
+- **Lista de emergencia como página HTML para imprimir.**
+- **El QR TOTP de padres vuelve a la Fase 1**, con un acceso mínimo de titulares (activar y ver el QR) y la clave del día para que funcione sin internet.
 
-Y lo que la junta pide en paralelo, porque no lo reemplaza ningún código: ver 3 salidas reales antes de cerrar este diseño. Lo que veas en la reja puede cambiar los pasos 2–6 del recorrido.
+Lo que la junta pide en paralelo y ningún código reemplaza: ver 3 salidas reales antes de implementar. Lo que veas en la reja puede cambiar el recorrido.
