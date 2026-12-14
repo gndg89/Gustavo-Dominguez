@@ -69,6 +69,10 @@ Mientras llegan las NTAG215, puedes probar la antena del teléfono con cualquier
 | ¿Abre en modo avión después de cerrar Chrome? | sí | |
 | ¿Dónde tiene que apoyarse la tarjeta? (zona de la antena) | — | |
 
+### Bitácora
+
+- **14-dic-2026:** la página carga en el Android del fundador. Al acercar una **tarjeta bancaria**, Chrome detectó el chip y lo reportó como no legible. Es lo esperado: es una tarjeta EMV, no NDEF. **La antena y Web NFC funcionan en ese teléfono.** Falta medir con NTAG215.
+
 **Si pasa:** se cumple la pregunta técnica, y esta misma pantalla sirve de demostración en las visitas a porterías y directores (Fase 0b).
 **Si no pasa:** antes de la Fase 1 hay que decidir otro lector (USB o Bluetooth) u otro teléfono.
 
