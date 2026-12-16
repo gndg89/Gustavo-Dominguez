@@ -5,5 +5,6 @@
 	header /sw.js Cache-Control "no-cache"
 	header / Cache-Control "no-cache"
 	header /index.html Cache-Control "no-cache"
+	header /demo/* Cache-Control "no-cache"
 	file_server
 }

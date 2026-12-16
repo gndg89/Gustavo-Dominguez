@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FBF7F2">
+<title>PequePass · Demostración</title>
+<link rel="preload" href="../fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header>
+  <div class="marca">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#FF8A73"/>
+      <path d="M14 29V11h7.2a6 6 0 0 1 0 12H14" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="29" cy="29" r="3.4" fill="#FFC857"/>
+    </svg>
+    <div>
+      <strong>Peque<span>Pass</span></strong>
+      <small>Kínder Los Girasoles · demostración</small>
+    </div>
+  </div>
+  <button id="reiniciar" class="mini" title="Volver a los datos de ejemplo">Reiniciar</button>
+</header>
+<div class="franja" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+<nav id="roles">
+  <button data-rol="porteria" class="activa"><svg class="ico" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M2 21h20"/><circle cx="15" cy="12" r="1"/></svg>Portería</button>
+  <button data-rol="padres"><svg class="ico" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c.5-4 2.6-6 5.5-6s5 2 5.5 6"/><path d="M13.5 20c.4-3 1.6-4.6 3.5-4.6s3.1 1.6 3.5 4.6"/></svg>Padres</button>
+  <button data-rol="direccion"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Dirección</button>
+  <button data-rol="maestras"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Maestras</button>
+</nav>
+
+<main id="vista"></main>
+
+<p class="pie">Datos de ejemplo. Nombres, fotos y placas son ficticios.
+  Lo que hagas en una pestaña se ve en las demás. <a href="../">Ir a la prueba NFC real →</a></p>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

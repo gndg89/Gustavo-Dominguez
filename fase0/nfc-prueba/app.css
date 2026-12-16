@@ -296,3 +296,4 @@ li button { margin: 0; padding: 8px 14px; font-size: 14px; border-radius: 999px;
 .cambios span { font-size: 14px; font-weight: 600; }
 .cambios .antes { color: var(--suave); font-size: 13px; }
 .bitacora .tags i.cambio { background: rgba(255, 200, 87, .25); color: #7A5A0E; }
+.enlace-demo { display: block; margin: 12px 20px 0; padding: 12px 16px; border-radius: 14px; background: #fff; box-shadow: var(--sombra); color: var(--tinta); font-weight: 800; text-decoration: none; text-align: center; }
