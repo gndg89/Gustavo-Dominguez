@@ -107,11 +107,12 @@ async function alLeer(ev, simulada = false) {
   requestAnimationFrame(() => requestAnimationFrame(async () => {
     const ms = Math.round(performance.now() - t0);
     $("tiempo").textContent = simulada
-      ? `Toque simulado · ${ms} ms (no cuenta para la prueba)`
-      : `Pantalla lista en ${ms} ms desde la lectura`;
+      ? `Toque simulado · verificado en ${segundos(ms)} (no cuenta para la prueba)`
+      : `Verificado en ${segundos(ms)}`;
     await tx("lecturas", "readwrite", (s) => s.add({
       hora: new Date().toISOString(), resultado, ms,
       enLinea: navigator.onLine, nombre: p ? p.nombre : "", serie, simulada,
+      personaId: p ? p.id : null, parentesco: p ? p.parentesco : "", ninos: p ? p.ninos : "",
     }));
     if (navigator.vibrate) navigator.vibrate(resultado === "VERDE" ? 80 : [80, 60, 80]);
   }));
@@ -246,39 +247,135 @@ function percentil(ordenados, q) {
   return ordenados[Math.min(ordenados.length - 1, Math.ceil(q * ordenados.length) - 1)];
 }
 const ETIQUETA = { VERDE: "Autorizado", ROJO: "Revocada", DESCONOCIDA: "Desconocida", ERROR_LECTURA: "No legible" };
+const CLASE = { VERDE: "ok", ROJO: "alerta", DESCONOCIDA: "alerta", ERROR_LECTURA: "neutro" };
+
+function segundos(ms) {
+  const s = Math.max(ms, 10) / 1000; // por debajo de 0,01 s no tiene sentido mostrar más
+  return s.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " s";
+}
+function horaCorta(iso) {
+  const d = new Date(iso), hoy = new Date();
+  const h = d.toLocaleTimeString("es-VE", { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === hoy.toDateString()) return h;
+  return d.toLocaleDateString("es-VE", { day: "numeric", month: "short" }) + " · " + h;
+}
+function tile(caja, valor, texto, tono) {
+  const d = document.createElement("div");
+  if (tono) d.dataset.tono = tono;
+  const b = document.createElement("b"); b.textContent = valor;
+  d.append(b, texto); caja.append(d);
+}
+
 async function pintarResultados() {
   const todasL = await todas("lecturas");
-  const ls = todasL.filter((l) => !l.simulada);
+  const reales = todasL.filter((l) => !l.simulada);
+  // Para una demostración sin tarjetas, el resumen usa las simuladas y lo dice.
+  const demo = reales.length === 0 && todasL.length > 0;
+  const ls = demo ? todasL : reales;
+  $("resDemo").hidden = !demo;
+
+  const autorizados = ls.filter((l) => l.resultado === "VERDE");
+  const detenidos = ls.filter((l) => l.resultado === "ROJO" || l.resultado === "DESCONOCIDA");
+  const sinRed = ls.filter((l) => !l.enLinea && l.resultado !== "ERROR_LECTURA").length;
+  const adultos = new Set(autorizados.map((l) => l.personaId || l.nombre)).size;
   const ms = ls.filter((l) => l.ms != null).map((l) => l.ms).sort((a, b) => a - b);
-  const sinRed = ls.filter((l) => !l.enLinea).length;
-  $("stats").innerHTML = "";
-  for (const [t, v] of [
-    ["Lecturas", ms.length], ["Mediana", percentil(ms, 0.5) + " ms"], ["p95", percentil(ms, 0.95) + " ms"],
-    ["Máximo", (ms.at(-1) || 0) + " ms"], ["Sin señal", sinRed],
-    ["Desconocidas", ls.filter((l) => l.resultado === "DESCONOCIDA").length],
-    ["Fallidas", ls.filter((l) => l.resultado === "ERROR_LECTURA").length],
-  ]) { const d = document.createElement("div"); d.innerHTML = `<b></b>`; d.firstChild.textContent = v; d.append(t); $("stats").append(d); }
-  const tb = $("log"); tb.innerHTML = "";
-  for (const l of todasL.slice().reverse()) {
-    const tr = document.createElement("tr");
-    for (const v of [new Date(l.hora).toLocaleTimeString(), `${ETIQUETA[l.resultado] || l.resultado}${l.nombre ? " · " + l.nombre : ""}${l.simulada ? " (simulada)" : ""}`, l.ms ?? "—", l.enLinea ? "sí" : "no"]) {
-      const td = document.createElement("td"); td.textContent = v; tr.append(td);
-    }
-    tb.append(tr);
+
+  // Periodo
+  if (ls.length) {
+    const desde = new Date(ls[0].hora), hasta = new Date(ls.at(-1).hora);
+    const mismoDia = desde.toDateString() === hasta.toDateString();
+    const hm = (d) => d.toLocaleTimeString("es-VE", { hour: "numeric", minute: "2-digit" });
+    const dia = desde.toLocaleDateString("es-VE", { weekday: "long", day: "numeric", month: "long" });
+    $("resPeriodo").textContent = mismoDia
+      ? (hm(desde) === hm(hasta) ? `${dia} · ${hm(desde)}` : `${dia} · de ${hm(desde)} a ${hm(hasta)}`)
+      : `Del ${desde.toLocaleDateString("es-VE", { day: "numeric", month: "long" })} al ${hasta.toLocaleDateString("es-VE", { day: "numeric", month: "long" })}`;
+  } else {
+    $("resPeriodo").textContent = "Todavía no hay retiros registrados. Acerque una tarjeta en Portería.";
   }
+
+  // Tiempo, en palabras
+  $("resTiempo").hidden = ms.length === 0;
+  if (ms.length) {
+    const promedio = ms.reduce((a, b) => a + b, 0) / ms.length;
+    const nueve = percentil(ms, 0.9), peor = ms.at(-1);
+    $("resPromedio").textContent = segundos(promedio);
+    const dentro = peor < 3000;
+    $("resMeta").textContent = dentro ? "Dentro de la meta de 3 segundos" : "Algunas lecturas pasaron de 3 segundos";
+    $("resMeta").className = "meta " + (dentro ? "ok" : "alerta");
+    $("resDetalle").textContent = ms.length >= 5
+      ? `9 de cada 10 verificaciones tardaron menos de ${segundos(nueve)}. La más lenta: ${segundos(peor)}.`
+      : `La más lenta: ${segundos(peor)}.`;
+  }
+
+  // Cifras clave
+  const st = $("stats"); st.innerHTML = "";
+  tile(st, autorizados.length, "Retiros autorizados", "ok");
+  tile(st, detenidos.length, detenidos.length === 1 ? "Retiro detenido" : "Retiros detenidos", "alerta");
+  tile(st, adultos, adultos === 1 ? "Adulto distinto" : "Adultos distintos", "cielo");
+  tile(st, sinRed, "Sin internet", "sol");
+
+  // Bitácora: lo más reciente arriba
+  const ul = $("bitacora"); ul.innerHTML = "";
+  if (!todasL.length) {
+    const li = document.createElement("li"); li.className = "vacio";
+    li.textContent = "Aquí aparecerá cada retiro: quién, a qué hora y si fue autorizado.";
+    ul.append(li);
+  }
+  for (const l of todasL.slice().reverse().slice(0, 200)) {
+    const li = document.createElement("li");
+    const p = l.personaId && personas.get(l.personaId);
+    const av = document.createElement(p ? "img" : "span"); av.className = "avatar " + (CLASE[l.resultado] || "");
+    if (p) { av.src = fotos.get(p.id); av.alt = ""; } else av.textContent = l.resultado === "ERROR_LECTURA" ? "!" : "?";
+
+    const cuerpo = document.createElement("div"); cuerpo.className = "cuerpo";
+    const nom = document.createElement("strong");
+    nom.textContent = l.nombre || (l.resultado === "ERROR_LECTURA" ? "Chip NFC no legible" : "Tarjeta desconocida");
+    const det = document.createElement("span"); det.className = "det";
+    const partes = [];
+    const parentesco = l.parentesco || (p && p.parentesco), ninos = l.ninos || (p && p.ninos);
+    if (parentesco) partes.push(parentesco);
+    if (ninos) partes.push("Retira: " + ninos);
+    if (!partes.length && l.resultado === "DESCONOCIDA") partes.push("No está registrada en este colegio");
+    if (!partes.length && l.resultado === "ERROR_LECTURA") partes.push("Probablemente bancaria o de transporte");
+    det.textContent = partes.join(" · ");
+    const tags = document.createElement("span"); tags.className = "tags";
+    if (l.ms != null) tags.append(Object.assign(document.createElement("i"), { textContent: segundos(l.ms) }));
+    if (!l.enLinea) tags.append(Object.assign(document.createElement("i"), { textContent: "sin internet" }));
+    if (l.simulada) tags.append(Object.assign(document.createElement("i"), { textContent: "simulada" }));
+    cuerpo.append(nom, det, tags);
+
+    const lado = document.createElement("div"); lado.className = "lado";
+    const est = document.createElement("span"); est.className = "estado " + (CLASE[l.resultado] || "");
+    est.textContent = ETIQUETA[l.resultado] || l.resultado;
+    const hora = document.createElement("time"); hora.textContent = horaCorta(l.hora);
+    lado.append(est, hora);
+
+    li.append(av, cuerpo, lado);
+    ul.append(li);
+  }
+
+  // Técnico (solo tarjetas reales)
+  const msR = reales.filter((l) => l.ms != null).map((l) => l.ms).sort((a, b) => a - b);
+  const tec = $("statsTec"); tec.innerHTML = "";
+  tile(tec, msR.length, "Lecturas reales");
+  tile(tec, percentil(msR, 0.5) + " ms", "Mediana");
+  tile(tec, percentil(msR, 0.95) + " ms", "p95");
+  tile(tec, (msR.at(-1) || 0) + " ms", "Máximo");
+  tile(tec, reales.filter((l) => l.resultado === "ERROR_LECTURA").length, "No legibles");
+  tile(tec, todasL.length - reales.length, "Simuladas");
 }
 $("btnCsv").onclick = async () => {
   const ls = await todas("lecturas");
   const esc = (v) => `"${String(v).replaceAll('"', '""')}"`;
-  const filas = [["hora", "resultado", "ms", "en_linea", "nombre", "serie", "simulada"].join(",")]
-    .concat(ls.map((l) => [l.hora, l.resultado, l.ms, l.enLinea, l.nombre, l.serie, !!l.simulada].map(esc).join(",")));
+  const filas = [["hora", "resultado", "ms", "en_linea", "nombre", "parentesco", "ninos", "serie", "simulada"].join(",")]
+    .concat(ls.map((l) => [l.hora, l.resultado, l.ms ?? "", l.enLinea, l.nombre, l.parentesco || "", l.ninos || "", l.serie, !!l.simulada].map(esc).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([filas.join("\n")], { type: "text/csv" }));
   a.download = `lecturas-nfc-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
 };
 $("btnBorrarLog").onclick = async () => {
-  if (!confirm("¿Borrar todas las lecturas?")) return;
+  if (!confirm("¿Borrar toda la bitácora?")) return;
   await tx("lecturas", "readwrite", (s) => s.clear());
   pintarResultados();
 };

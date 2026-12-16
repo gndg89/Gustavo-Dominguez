@@ -77,18 +77,32 @@
 <!-- RESULTADOS -->
 <section id="resultados" hidden>
   <div class="titulo">
-    <h2>Resultados de la prueba</h2>
-    <p>Tiempo desde la lectura hasta que la foto está en pantalla.</p>
+    <h2>Resumen de retiros</h2>
+    <p id="resPeriodo">Todavía no hay retiros registrados.</p>
   </div>
+  <p id="resDemo" class="aviso" hidden>Datos de demostración: son toques simulados, no tarjetas reales.</p>
+
+  <div id="resTiempo" class="destacado" hidden>
+    <span class="etiqueta">Tiempo para ver la foto del adulto</span>
+    <b id="resPromedio"></b>
+    <span id="resMeta" class="meta"></span>
+    <p id="resDetalle"></p>
+  </div>
+
   <div id="stats" class="stats"></div>
-  <div class="acciones">
-    <button id="btnCsv">Descargar CSV</button>
-    <button id="btnBorrarLog" class="secundario">Borrar lecturas</button>
-  </div>
-  <table class="tarjeta">
-    <thead><tr><th>Hora</th><th>Resultado</th><th>ms</th><th>Red</th></tr></thead>
-    <tbody id="log"></tbody>
-  </table>
+
+  <h3 class="subtitulo">Bitácora de la portería</h3>
+  <ul id="bitacora" class="bitacora"></ul>
+
+  <details class="tecnico">
+    <summary>Detalles técnicos de la prueba</summary>
+    <p>Solo lecturas con tarjeta real. Milisegundos desde que el teléfono entrega la lectura hasta que la foto está en pantalla.</p>
+    <div id="statsTec" class="stats"></div>
+    <div class="acciones">
+      <button id="btnCsv">Descargar CSV</button>
+      <button id="btnBorrarLog" class="secundario">Borrar bitácora</button>
+    </div>
+  </details>
 </section>
 
 <script src="app.js"></script>

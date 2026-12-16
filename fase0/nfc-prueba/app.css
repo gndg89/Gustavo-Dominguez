@@ -227,10 +227,6 @@ li button { margin: 0; padding: 8px 14px; font-size: 14px; border-radius: 999px;
 .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
 .acciones button { flex: 1; }
 
-table.tarjeta { width: 100%; margin-top: 14px; padding: 6px 10px; border-collapse: separate; border-spacing: 0; }
-th { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
-td, th { padding: 10px 6px; text-align: left; font-size: 14px; border-bottom: 1px solid var(--arena); }
-tr:last-child td { border-bottom: 0; }
 
 /* En teléfono: la cara manda. Foto grande arriba, datos debajo. */
 @media (max-width: 560px) {
@@ -240,4 +236,56 @@ tr:last-child td { border-bottom: 0; }
   #ficha h2 { font-size: 28px; margin-bottom: 12px; }
   .placa { font-size: 16px !important; }
 }
-.stats div:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+
+/* ---------- Resumen para el colegio ---------- */
+#stats { grid-template-columns: repeat(2, 1fr); }
+#stats div { text-align: left; padding: 16px 16px 14px; font-size: 13px; }
+#stats b { font-size: 30px; }
+.stats div[data-tono=ok]::before { background: var(--verde); }
+.stats div[data-tono=alerta]::before { background: var(--rojo); }
+.stats div[data-tono=cielo]::before { background: var(--cielo); }
+.stats div[data-tono=sol]::before { background: var(--sol); }
+
+.destacado {
+  position: relative; overflow: hidden; margin-bottom: 12px; padding: 20px;
+  border-radius: var(--radio); color: #fff; box-shadow: var(--sombra);
+  background: linear-gradient(135deg, #1F2A44 0%, #2D3B63 100%);
+}
+.destacado::after { /* burbujas de color, discretas */
+  content: ""; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,200,87,.55), rgba(255,138,115,.25) 60%, transparent 70%);
+}
+.destacado .etiqueta { display: block; font-size: 13px; font-weight: 700; opacity: .75; }
+.destacado b { display: block; margin: 4px 0 10px; font-size: 44px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.destacado .meta { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; }
+.destacado .meta.ok { background: rgba(92, 200, 168, .22); color: #9BE7CD; }
+.destacado .meta.alerta { background: rgba(255, 138, 115, .22); color: #FFB7A8; }
+.destacado p { position: relative; margin: 12px 0 0; font-size: 14px; opacity: .85; }
+
+.bitacora li {
+  flex-wrap: nowrap; align-items: center; gap: 12px; padding: 12px 14px;
+}
+.bitacora li.vacio { display: block; color: var(--suave); font-weight: 600; text-align: center; padding: 22px; }
+.bitacora .avatar {
+  width: 46px; height: 46px; flex: none; border-radius: 50%; object-fit: cover;
+  display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  background: var(--arena); color: var(--suave); outline: 3px solid var(--arena); outline-offset: 0;
+}
+.bitacora .avatar.ok { outline-color: rgba(23, 148, 95, .3); }
+.bitacora .avatar.alerta { outline-color: rgba(220, 76, 68, .3); background: rgba(220, 76, 68, .1); color: var(--rojo); }
+.bitacora .cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bitacora strong { font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bitacora .det { font-size: 13px; color: var(--suave); font-weight: 600; }
+.bitacora .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.bitacora .tags i { font-style: normal; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--crema); color: var(--suave); }
+.bitacora .lado { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.bitacora time { font-size: 12px; font-weight: 700; color: var(--suave); white-space: nowrap; }
+.estado { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.estado.ok { background: rgba(23, 148, 95, .12); color: var(--verde); }
+.estado.alerta { background: rgba(220, 76, 68, .12); color: var(--rojo); }
+.estado.neutro { background: var(--arena); color: var(--suave); }
+
+.tecnico { margin-top: 22px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.6); border: 1.5px dashed var(--borde); }
+.tecnico summary { font-weight: 700; color: var(--suave); cursor: pointer; }
+.tecnico > p { font-size: 13px; color: var(--suave); }
+.tecnico .stats b { font-size: 18px; }
