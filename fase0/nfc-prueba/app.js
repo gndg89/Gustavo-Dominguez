@@ -253,6 +253,9 @@ function segundos(ms) {
   const s = Math.max(ms, 10) / 1000; // por debajo de 0,01 s no tiene sentido mostrar más
   return s.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " s";
 }
+function separarNinos(texto) {
+  return (texto || "").split(/\s*(?:·|,|;|\sy\s)\s*/).map((n) => n.trim()).filter(Boolean);
+}
 function horaCorta(iso) {
   const d = new Date(iso), hoy = new Date();
   const h = d.toLocaleTimeString("es-VE", { hour: "numeric", minute: "2-digit" });
@@ -277,7 +280,22 @@ async function pintarResultados() {
   const autorizados = ls.filter((l) => l.resultado === "VERDE");
   const detenidos = ls.filter((l) => l.resultado === "ROJO" || l.resultado === "DESCONOCIDA");
   const sinRed = ls.filter((l) => !l.enLinea && l.resultado !== "ERROR_LECTURA").length;
-  const adultos = new Set(autorizados.map((l) => l.personaId || l.nombre)).size;
+
+  // Cambios de adulto: para cada niño, ¿lo retiró alguien distinto a la vez anterior?
+  // En esta prueba los niños son texto libre ("Sofía (Maternal A) · Diego"); en la Fase 1 serán registros.
+  const ultimoPorNino = new Map();
+  const cambios = [];
+  const ninosRetirados = new Set();
+  for (const l of autorizados) {
+    const quien = l.personaId || l.nombre;
+    for (const nino of separarNinos(l.ninos)) {
+      const clave = nino.toLocaleLowerCase("es");
+      ninosRetirados.add(clave);
+      const antes = ultimoPorNino.get(clave);
+      if (antes && antes.quien !== quien) { cambios.push({ nino, ahora: l, antes: antes.l }); l._cambio = true; }
+      ultimoPorNino.set(clave, { quien, l });
+    }
+  }
 
   // Periodo
   if (ls.length) {
@@ -309,10 +327,23 @@ async function pintarResultados() {
   // Cifras clave
   const st = $("stats"); st.innerHTML = "";
   const minutos = ls.length > 1 ? Math.max(1, Math.round((new Date(ls.at(-1).hora) - new Date(ls[0].hora)) / 60000)) : 0;
+  tile(st, ninosRetirados.size, ninosRetirados.size === 1 ? "Niño retirado" : "Niños retirados", "ok");
   tile(st, detenidos.length, detenidos.length === 1 ? "Retiro detenido" : "Retiros detenidos", "alerta");
-  tile(st, adultos, adultos === 1 ? "Adulto distinto" : "Adultos distintos", "cielo");
-  tile(st, sinRed, "Sin internet", "sol");
-  tile(st, minutos ? minutos + " min" : "—", "Duración de la salida", "ok");
+  tile(st, cambios.length, cambios.length === 1 ? "Cambio de adulto" : "Cambios de adulto", "sol");
+  tile(st, minutos ? minutos + " min" : "—", "Duración de la salida", "cielo");
+
+  // Lista de cambios, lo más reciente arriba
+  $("cambios").hidden = cambios.length === 0;
+  const uc = $("listaCambios"); uc.innerHTML = "";
+  for (const c of cambios.slice().reverse().slice(0, 10)) {
+    const li = document.createElement("li");
+    const t = document.createElement("strong"); t.textContent = c.nino;
+    const ahora = document.createElement("span");
+    ahora.textContent = `Esta vez: ${c.ahora.nombre}${c.ahora.parentesco ? " (" + c.ahora.parentesco.toLowerCase() + ")" : ""} · ${horaCorta(c.ahora.hora)}`;
+    const antes = document.createElement("span"); antes.className = "antes";
+    antes.textContent = `La vez anterior: ${c.antes.nombre}${c.antes.parentesco ? " (" + c.antes.parentesco.toLowerCase() + ")" : ""} · ${horaCorta(c.antes.hora)}`;
+    li.append(t, ahora, antes); uc.append(li);
+  }
 
   // Bitácora: lo más reciente arriba
   const ul = $("bitacora"); ul.innerHTML = "";
@@ -340,6 +371,7 @@ async function pintarResultados() {
     det.textContent = partes.join(" · ");
     const tags = document.createElement("span"); tags.className = "tags";
     if (l.ms != null) tags.append(Object.assign(document.createElement("i"), { textContent: segundos(l.ms) }));
+    if (l._cambio) tags.append(Object.assign(document.createElement("i"), { className: "cambio", textContent: "adulto distinto a la vez anterior" }));
     if (!l.enLinea) tags.append(Object.assign(document.createElement("i"), { textContent: "sin internet" }));
     if (l.simulada) tags.append(Object.assign(document.createElement("i"), { textContent: "simulada" }));
     cuerpo.append(nom, det, tags);
@@ -363,6 +395,8 @@ async function pintarResultados() {
   tile(tec, (msR.at(-1) || 0) + " ms", "Máximo");
   tile(tec, reales.filter((l) => l.resultado === "ERROR_LECTURA").length, "No legibles");
   tile(tec, todasL.length - reales.length, "Simuladas");
+  tile(tec, sinRed, "Sin internet");
+  tile(tec, new Set(autorizados.map((l) => l.personaId || l.nombre)).size, "Adultos distintos");
 }
 $("btnCsv").onclick = async () => {
   const ls = await todas("lecturas");
