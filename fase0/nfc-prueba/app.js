@@ -278,7 +278,6 @@ async function pintarResultados() {
   const detenidos = ls.filter((l) => l.resultado === "ROJO" || l.resultado === "DESCONOCIDA");
   const sinRed = ls.filter((l) => !l.enLinea && l.resultado !== "ERROR_LECTURA").length;
   const adultos = new Set(autorizados.map((l) => l.personaId || l.nombre)).size;
-  const ms = ls.filter((l) => l.ms != null).map((l) => l.ms).sort((a, b) => a - b);
 
   // Periodo
   if (ls.length) {
@@ -293,26 +292,27 @@ async function pintarResultados() {
     $("resPeriodo").textContent = "Todavía no hay retiros registrados. Acerque una tarjeta en Portería.";
   }
 
-  // Tiempo, en palabras
-  $("resTiempo").hidden = ms.length === 0;
-  if (ms.length) {
-    const promedio = ms.reduce((a, b) => a + b, 0) / ms.length;
-    const nueve = percentil(ms, 0.9), peor = ms.at(-1);
-    $("resPromedio").textContent = segundos(promedio);
-    const dentro = peor < 3000;
-    $("resMeta").textContent = dentro ? "Dentro de la meta de 3 segundos" : "Algunas lecturas pasaron de 3 segundos";
-    $("resMeta").className = "meta " + (dentro ? "ok" : "alerta");
-    $("resDetalle").textContent = ms.length >= 5
-      ? `9 de cada 10 verificaciones tardaron menos de ${segundos(nueve)}. La más lenta: ${segundos(peor)}.`
-      : `La más lenta: ${segundos(peor)}.`;
+  // Lo que le importa al colegio: cuántos niños salieron con un adulto verificado.
+  $("resTiempo").hidden = ls.length === 0;
+  if (ls.length) {
+    $("resPromedio").textContent = autorizados.length;
+    $("resMeta").textContent = detenidos.length
+      ? `${detenidos.length} ${detenidos.length === 1 ? "intento detenido" : "intentos detenidos"} en la puerta`
+      : "Ningún adulto sin autorización";
+    $("resMeta").className = "meta " + (detenidos.length ? "alerta" : "ok");
+    const ultimo = autorizados.at(-1);
+    $("resDetalle").textContent = ultimo
+      ? `Último retiro: ${ultimo.nombre}${ultimo.ninos ? " retiró a " + ultimo.ninos : ""} · ${horaCorta(ultimo.hora)}`
+      : "Todavía no hay retiros autorizados.";
   }
 
   // Cifras clave
   const st = $("stats"); st.innerHTML = "";
-  tile(st, autorizados.length, "Retiros autorizados", "ok");
+  const minutos = ls.length > 1 ? Math.max(1, Math.round((new Date(ls.at(-1).hora) - new Date(ls[0].hora)) / 60000)) : 0;
   tile(st, detenidos.length, detenidos.length === 1 ? "Retiro detenido" : "Retiros detenidos", "alerta");
   tile(st, adultos, adultos === 1 ? "Adulto distinto" : "Adultos distintos", "cielo");
   tile(st, sinRed, "Sin internet", "sol");
+  tile(st, minutos ? minutos + " min" : "—", "Duración de la salida", "ok");
 
   // Bitácora: lo más reciente arriba
   const ul = $("bitacora"); ul.innerHTML = "";
