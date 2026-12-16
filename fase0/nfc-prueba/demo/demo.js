@@ -98,8 +98,53 @@ function cargar() {
   try { const x = JSON.parse(localStorage.getItem(CLAVE)); if (x && x.adultos) return x; } catch {}
   return semilla();
 }
-function guardar() { localStorage.setItem(CLAVE, JSON.stringify(S)); pintar(); }
-addEventListener("storage", (e) => { if (e.key === CLAVE) { S = cargar(); pintar(); } });
+
+// ---------- Sincronización entre aparatos ----------
+// Sin ?sala= la demo vive solo en este navegador. Con ?sala=CODIGO, todos los
+// aparatos de esa sala comparten los datos a través del servidor.
+const PARAMS = new URLSearchParams(location.search);
+const SALA = (PARAMS.get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || null;
+const TV = PARAMS.has("tv") ? (PARAMS.get("tv") || "todos").toUpperCase() : null;
+let version = 0, conexion = SALA ? "conectando" : "local", repintarPendiente = false;
+let panelConectar = false;
+const ORIGEN = location.origin;
+
+// Todo cambio pasa por aquí. fn modifica S buscando por id, así se puede
+// volver a aplicar sobre datos más nuevos si otro aparato escribió antes.
+function cambiar(fn) {
+  fn();
+  if (!SALA) { localStorage.setItem(CLAVE, JSON.stringify(S)); return pintar(); }
+  pintar();
+  enviar(fn, 0);
+}
+async function enviar(fn, intento) {
+  try {
+    const r = await fetch(`/api/salas/${SALA}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ base: version, state: S }) });
+    const d = await r.json();
+    if (r.status === 409 && intento < 4) { S = d.state || semilla(); version = d.version; fn(); pintar(); return enviar(fn, intento + 1); }
+    if (r.ok) version = Math.max(version, d.version);
+  } catch { conexion = "caida"; pintarConexion(); toast("Sin conexión con la sala; reintentando…"); }
+}
+function conectarSala() {
+  const es = new EventSource(`/api/salas/${SALA}/eventos`);
+  es.onopen = () => { conexion = "ok"; pintarConexion(); };
+  es.onerror = () => { conexion = "caida"; pintarConexion(); };
+  es.onmessage = (ev) => {
+    const d = JSON.parse(ev.data);
+    if (!d.state) { if (version === 0) cambiar(() => { S = semilla(); }); return; } // sala nueva: la siembra el primero
+    if (d.version <= version) return;
+    version = d.version; S = d.state;
+    repintarSeguro();
+  };
+}
+// No borrar lo que alguien está escribiendo en un formulario.
+function repintarSeguro() {
+  const f = document.activeElement;
+  if (f && $("#vista").contains(f) && /INPUT|SELECT|TEXTAREA/.test(f.tagName)) { repintarPendiente = true; return; }
+  pintar();
+}
+document.addEventListener("focusout", () => { if (repintarPendiente) { repintarPendiente = false; setTimeout(pintar, 50); } });
+addEventListener("storage", (e) => { if (!SALA && e.key === CLAVE) { S = cargar(); pintar(); } });
 
 const adulto = (id) => S.adultos.find((a) => a.id === id);
 const nino = (id) => S.ninos.find((n) => n.id === id);
@@ -190,12 +235,40 @@ function cajaLector() {
   }
   return caja;
 }
+
+// Lee el QR del teléfono del padre con la cámara (BarcodeDetector de Chrome Android).
+async function escanearQr() {
+  if (!("BarcodeDetector" in window)) return toast("Este navegador no puede leer QR con la cámara. Use Chrome en Android.");
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); }
+  catch { return toast("No se pudo abrir la cámara"); }
+  const det = new BarcodeDetector({ formats: ["qr_code"] });
+  const video = h("video", { playsinline: true, muted: true, autoplay: true });
+  video.srcObject = stream;
+  let activo = true;
+  const cerrar = () => { activo = false; stream.getTracks().forEach((t) => t.stop()); capa.remove(); };
+  const capa = h("div", { class: "camara" },
+    h("div", { class: "visor" }, video, h("span", { class: "marco" })),
+    h("p", {}, "Apunte al QR del padre"),
+    h("button", { class: "secundario", onclick: cerrar }, "Cancelar"));
+  document.body.append(capa);
+  const buscar = async () => {
+    if (!activo) return;
+    try {
+      const r = await det.detect(video);
+      if (r.length) { const texto = r[0].rawValue; cerrar(); if (navigator.vibrate) navigator.vibrate(40); return simularLectura("qr", texto); }
+    } catch {}
+    setTimeout(buscar, 200);
+  };
+  video.addEventListener("loadeddata", buscar, { once: true });
+}
 let G = null; // lectura en pantalla: { adultoId, resultado, metodo, sel: Set }
 async function simularLectura(tipo, id) {
   if (tipo === "desconocida") { G = { resultado: "DESCONOCIDA", metodo: "Tarjeta" }; return pintar(); }
   let adultoId = id, metodo = "Tarjeta";
-  if (tipo === "qr") { metodo = "QR del padre"; adultoId = await verificarQr(await qrVigente()); }
-  const a = adulto(adultoId);
+  if (tipo === "qr") { metodo = "QR del padre"; adultoId = await verificarQr(id || await qrVigente()); }
+  const a = adultoId && adulto(adultoId);
+  if (!a) { G = { resultado: "QR_INVALIDO", metodo }; return pintar(); }
   const resultado = a.estado === "ACTIVO" ? "VERDE" : a.estado;
   const sel = new Set(a.ninos.filter((n) => !eventoAbierto(n) && !entregaHoy(n)));
   G = { adultoId, resultado, metodo, sel };
@@ -203,13 +276,24 @@ async function simularLectura(tipo, id) {
   pintar();
 }
 function avisarSalon() {
-  const a = adulto(G.adultoId);
-  const ninos = [...G.sel];
-  for (const n of ninos) S.eventos.push({ id: "e" + Date.now() + n, adulto: a.id, nino: n, metodo: G.metodo, hora: Date.now(), estado: "ANUNCIADO" });
-  toast(`Aviso enviado: ${ninos.map((n) => nombreCorto(nino(n))).join(" y ")}`);
+  const adultoId = G.adultoId, metodo = G.metodo, ninos = [...G.sel], t = Date.now();
   G.sel = new Set();
-  guardar();
+  cambiar(() => {
+    for (const n of ninos) {
+      if (eventoAbierto(n)) continue;
+      S.eventos.push({ id: `e${t}${n}`, adulto: adultoId, nino: n, metodo, hora: t, estado: "ANUNCIADO" });
+    }
+  });
+  toast(`Aviso enviado: ${ninos.map((n) => nombreCorto(nino(n))).join(" y ")}`);
 }
+function marcarEntregado(eventoId) {
+  const t = Date.now();
+  cambiar(() => {
+    const e = S.eventos.find((x) => x.id === eventoId);
+    if (e && e.estado === "ANUNCIADO") { e.estado = "ENTREGADO"; e.entregado = t; }
+  });
+}
+const conAdulto = (id, fn) => () => cambiar(() => { const x = adulto(id); if (x) fn(x); });
 function vistaPorteria() {
   const cont = h("div", {});
   cont.append(rolTitulo("Lo que ve la portera", "Acerca la tarjeta al teléfono y en un segundo ve la cara del adulto, su carro y a quién puede llevarse."));
@@ -220,7 +304,11 @@ function vistaPorteria() {
     cont.append(h("div", { class: "espera" },
       h("div", { class: "ondas" }, h("span"), h("span"), h("span")),
       h("strong", {}, "Acerque la tarjeta"),
-      h("p", {}, "o escanee el QR del padre")));
+      h("p", {}, "¿Olvidó la tarjeta? Escanee el QR de su teléfono"),
+      h("button", { class: "boton-qr", onclick: escanearQr }, h("span", { class: "ico-cam" }), "Escanear QR con la cámara")));
+  } else if (G.resultado === "QR_INVALIDO") {
+    cont.append(h("div", { class: "banner rojo" }, "QR vencido o no válido"),
+      h("p", { class: "consejo" }, "Pídale al padre que abra de nuevo su pase: el código cambia cada 30 segundos."));
   } else if (G.resultado === "DESCONOCIDA") {
     cont.append(h("div", { class: "banner rojo" }, "Tarjeta desconocida"),
       h("p", { class: "consejo" }, "No está registrada en este colegio. No entregue al niño; avise a Dirección."));
@@ -259,7 +347,9 @@ function vistaPorteria() {
         h("button", { class: "grande", disabled: G.sel.size === 0, onclick: avisarSalon },
           G.sel.size ? `Avisar al salón (${G.sel.size})` : "Avisar al salón"));
     }
-    cont.append(h("button", { class: "secundario ancho", onclick: () => { G = null; pintar(); } }, "Siguiente carro"));
+    cont.append(h("div", { class: "acciones" },
+      h("button", { class: "secundario", onclick: () => { G = null; pintar(); } }, "Siguiente carro"),
+      h("button", { class: "secundario", onclick: escanearQr }, "Escanear QR")));
   }
 
   // Cola de espera
@@ -270,7 +360,8 @@ function vistaPorteria() {
     const a = adulto(e.adulto), n = nino(e.nino);
     cont.append(h("div", { class: "fila-evento" }, foto(a),
       h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, `${a.nombre} · ${salon(n.salon).nombre}`)),
-      h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora))));
+      h("div", { class: "lado" }, h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)),
+        h("button", { class: "mini", onclick: () => { marcarEntregado(e.id); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}`); } }, "Entregado"))));
   }
 
   // Simulador
@@ -315,8 +406,8 @@ function vistaPadres() {
           h("strong", {}, `${quien ? nombreCorto(quien) : "El otro titular"} pidió autorizar a ${a.nombre}`),
           h("span", {}, `${a.parentesco} · para ${a.ninos.map((n) => nombreCorto(nino(n))).join(" y ")}. Falta tu aprobación.`))),
       h("div", { class: "acciones" },
-        h("button", { onclick: () => { a.aprobaciones = [...(a.aprobaciones || []), YO]; a.estado = "ACTIVO"; toast(`${a.nombre} ya puede retirar`); guardar(); } }, "Aprobar"),
-        h("button", { class: "secundario", onclick: () => { S.adultos = S.adultos.filter((x) => x !== a); toast("Solicitud rechazada"); guardar(); } }, "Rechazar"))));
+        h("button", { onclick: () => { conAdulto(a.id, (x) => { x.aprobaciones = [...new Set([...(x.aprobaciones || []), YO])]; x.estado = "ACTIVO"; })(); toast(`${a.nombre} ya puede retirar`); } }, "Aprobar"),
+        h("button", { class: "secundario", onclick: () => { const id = a.id; cambiar(() => { S.adultos = S.adultos.filter((x) => x.id !== id); }); toast("Solicitud rechazada"); } }, "Rechazar"))));
   }
 
   // Hoy
@@ -338,7 +429,7 @@ function vistaPadres() {
   for (const a of S.adultos.filter((x) => x.familia === fam)) {
     const acciones = [];
     if (!a.titular && a.estado === "ACTIVO")
-      acciones.push(h("button", { class: "mini peligro", onclick: () => { if (!confirm(`¿Revocar a ${a.nombre}? La portería lo bloquea de inmediato.`)) return; a.estado = "REVOCADO"; a.revocadoPor = YO; toast(`${a.nombre} ya no puede retirar`); guardar(); } }, "Revocar"));
+      acciones.push(h("button", { class: "mini peligro", onclick: () => { if (!confirm(`¿Revocar a ${a.nombre}? La portería lo bloquea de inmediato.`)) return; conAdulto(a.id, (x) => { x.estado = "REVOCADO"; x.revocadoPor = YO; })(); toast(`${a.nombre} ya no puede retirar`); } }, "Revocar"));
     cont.append(h("div", { class: "fila-evento" }, foto(a),
       h("div", { class: "txt" }, h("strong", {}, a.nombre + (a.id === YO ? " (tú)" : "")),
         h("span", {}, `${a.parentesco}${a.titular ? " · titular" : ""} · ${a.ninos.map((n) => nombreCorto(nino(n))).join(" y ")}`)),
@@ -385,7 +476,7 @@ function vistaDireccion() {
           h("div", { class: "txt" }, h("strong", {}, `${a.nombre} · ${a.parentesco}`),
             h("span", {}, `Para ${a.ninos.map((n) => nino(n).nombre).join(" y ")}. Falta: ${faltan.map((t) => t.nombre).join(" y ")}.`))),
         h("div", { class: "acciones" },
-          h("button", { onclick: () => { a.aprobaciones = titulares(a.familia).map((t) => t.id); a.estado = "ACTIVO"; toast("Aprobación registrada en mesa"); guardar(); } }, "Registrar firma en mesa"))));
+          h("button", { onclick: () => { conAdulto(a.id, (x) => { x.aprobaciones = titulares(x.familia).map((t) => t.id); x.estado = "ACTIVO"; })(); toast("Aprobación registrada en mesa"); } }, "Registrar firma en mesa"))));
     }
   }
   if (sinTarjeta) cont.append(h("p", { class: "consejo" }, `${sinTarjeta} adulto${sinTarjeta > 1 ? "s" : ""} autorizado${sinTarjeta > 1 ? "s" : ""} sin tarjeta: puede${sinTarjeta > 1 ? "n" : ""} usar el QR o el retiro manual.`));
@@ -403,11 +494,11 @@ function vistaDireccion() {
     for (const a of S.adultos.filter((x) => x.familia === f)) {
       const acciones = [];
       if (a.estado === "ACTIVO" && !a.tarjeta && S.pool.length)
-        acciones.push(h("button", { class: "mini", onclick: () => { a.tarjeta = S.pool.shift(); toast(`Tarjeta ${a.tarjeta} vinculada a ${nombreCorto(a)}`); guardar(); } }, "Vincular tarjeta"));
+        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { if (!x.tarjeta && S.pool.length) x.tarjeta = S.pool.shift(); })(); toast(`Tarjeta vinculada a ${nombreCorto(a)}`); } }, "Vincular tarjeta"));
       if (a.estado === "ACTIVO" && !a.titular)
-        acciones.push(h("button", { class: "mini peligro", onclick: () => { a.estado = "REVOCADO"; a.revocadoPor = "direccion"; toast(`${a.nombre} revocado`); guardar(); } }, "Revocar"));
+        acciones.push(h("button", { class: "mini peligro", onclick: () => { conAdulto(a.id, (x) => { x.estado = "REVOCADO"; x.revocadoPor = "direccion"; })(); toast(`${a.nombre} revocado`); } }, "Revocar"));
       if (a.estado === "REVOCADO")
-        acciones.push(h("button", { class: "mini", onclick: () => { a.estado = "PENDIENTE"; a.aprobaciones = []; toast("Necesita de nuevo la firma de ambos padres"); guardar(); } }, "Volver a autorizar"));
+        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { x.estado = "PENDIENTE"; x.aprobaciones = []; })(); toast("Necesita de nuevo la firma de ambos padres"); } }, "Volver a autorizar"));
       card.append(h("div", { class: "fila-evento" }, foto(a),
         h("div", { class: "txt" }, h("strong", {}, a.nombre),
           h("span", {}, `${a.parentesco}${a.titular ? " · titular" : ""} · ${a.placa ? a.vehiculo + " " + a.placa : a.vehiculo}`),
@@ -436,17 +527,18 @@ function formularioAdulto() {
     const veh = (d.get("vehiculo") || "").trim();
     const m = veh.match(/([A-Z]{2}\d{3}[A-Z]{2})$/i);
     const ambos = d.get("ambos") === "on";
-    S.adultos.push({
-      id: "a" + Date.now(), nombre: d.get("nombre").trim(), parentesco: d.get("parentesco").trim(), titular: false,
+    const nuevoId = "a" + Date.now();
+    cambiar(() => { if (!adulto(nuevoId)) S.adultos.push({
+      id: nuevoId, nombre: d.get("nombre").trim(), parentesco: d.get("parentesco").trim(), titular: false,
       familia: fam, ninos: hijosDe(fam).map((n) => n.id),
       vehiculo: m ? veh.slice(0, m.index).trim() || "Vehículo" : veh || "A pie", placa: m ? m[1].toUpperCase() : "",
       tarjeta: null, estado: ambos ? "ACTIVO" : "PENDIENTE",
       aprobaciones: ambos ? titulares(fam).map((t) => t.id) : [titulares(fam)[0].id],
       look: S.adultos.length,
-    });
+    }); });
     formAbierto = false;
+    pintar();
     toast(ambos ? "Adulto autorizado. Ya puede vincular su tarjeta." : "Guardado. Falta la aprobación del otro padre.");
-    guardar();
   });
   return f;
 }
@@ -476,7 +568,7 @@ function vistaMaestras() {
     cont.append(h("div", { class: "tarjeta llamado" },
       h("div", { class: "llamado-nino" }, h("span", { class: "avatar inicial grande " + s.color }, n.nombre[0]), h("div", {}, h("strong", {}, n.nombre), h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)))),
       h("div", { class: "llamado-adulto" }, foto(a), h("div", {}, h("span", { class: "etq" }, "Lo vino a buscar"), h("strong", {}, a.nombre), h("span", {}, `${a.parentesco} · ${e.metodo}`))),
-      h("button", { class: "grande", onclick: () => { e.estado = "ENTREGADO"; e.entregado = Date.now(); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}`); guardar(); } }, "Entregado")));
+      h("button", { class: "grande", onclick: () => { marcarEntregado(e.id); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}`); } }, "Entregado")));
   }
 
   cont.append(h("h3", { class: "subtitulo" }, `Todavía en el salón (${quedan.length})`));
@@ -496,25 +588,97 @@ function vistaMaestras() {
 
 // ---------- Navegación y ciclo ----------
 let rol = location.hash.slice(1) || "porteria";
-const VISTAS = { porteria: vistaPorteria, padres: vistaPadres, direccion: vistaDireccion, maestras: vistaMaestras };
+const VISTAS = { porteria: vistaPorteria, padres: vistaPadres, direccion: vistaDireccion, maestras: vistaMaestras, tv: vistaTV };
+if (TV) rol = "tv";
 if (!VISTAS[rol]) rol = "porteria";
 function pintar() {
   for (const b of document.querySelectorAll("#roles button")) b.classList.toggle("activa", b.dataset.rol === rol);
   const pos = scrollY;
-  $("#vista").replaceChildren(VISTAS[rol]());
+  const v = VISTAS[rol]();
+  if (panelConectar && rol !== "tv") v.prepend(vistaConectar());
+  $("#vista").replaceChildren(v);
   scrollTo(0, pos);
   if (rol === "padres") { qrPaso = -1; pintarQr(); }
 }
 for (const b of document.querySelectorAll("#roles button")) {
   b.onclick = () => { rol = b.dataset.rol; history.replaceState(null, "", "#" + rol); pintar(); scrollTo(0, 0); };
 }
+$("#conectar").onclick = () => { panelConectar = !panelConectar; pintar(); scrollTo(0, 0); };
 $("#reiniciar").onclick = () => {
   if (!confirm("¿Volver a los datos de ejemplo? Se borra lo que hiciste en la demostración.")) return;
-  S = semilla(); G = null; formAbierto = false; guardar(); toast("Demostración reiniciada");
+  G = null; formAbierto = false; cambiar(() => { S = semilla(); }); toast("Demostración reiniciada");
 };
 setInterval(() => {
   for (const el of document.querySelectorAll("[data-desde]")) el.textContent = hace(+el.dataset.desde);
   const r = $("#reloj"); if (r) r.textContent = hora(Date.now());
   pintarQr();
 }, 1000);
+if (TV) document.body.classList.add("modo-tv");
+pintarConexion();
+if (SALA) conectarSala();
 pintar();
+
+// ---------- Conectar aparatos ----------
+function nuevoCodigo() {
+  const letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin O/0 ni I/1
+  return Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => letras[b % letras.length]).join("");
+}
+function pintarConexion() {
+  const [txt, cls] = { local: ["Solo este aparato", "neutro"], conectando: [`Sala ${SALA} · conectando`, "sol"], ok: [`Sala ${SALA} · en vivo`, "ok"], caida: [`Sala ${SALA} · sin conexión`, "alerta"] }[conexion];
+  for (const el of document.querySelectorAll("[data-conexion]")) { el.textContent = txt; el.className = "chip " + cls; }
+}
+function vistaConectar() {
+  const c = h("div", { class: "tarjeta conectar" });
+  c.append(h("div", { class: "lector-cab" }, h("strong", {}, "Conectar aparatos"), h("button", { class: "mini", onclick: () => { panelConectar = false; pintar(); } }, "Cerrar")));
+  if (!SALA) {
+    c.append(h("p", { class: "nota" }, "Crea una sala para usar la demostración en varios aparatos a la vez: el teléfono del portero, el del padre y el TV del salón. Todo lo que pase en uno se ve en los demás."),
+      h("button", { class: "ancho", onclick: () => { location.href = `/demo/?sala=${nuevoCodigo()}#porteria`; } }, "Crear sala"));
+    return c;
+  }
+  const enlaceTel = `${ORIGEN}/d/${SALA}`, enlaceTv = `${ORIGEN}/tv/${SALA}`;
+  c.append(
+    h("div", { class: "codigo-sala" }, h("span", {}, "Código de la sala"), h("b", {}, SALA)),
+    h("div", { class: "unir" },
+      h("div", { class: "unir-qr" }, svgQr(enlaceTel)),
+      h("div", {}, h("strong", {}, "Otro teléfono"), h("p", { class: "nota" }, "Escanee este QR con la cámara, o abra:"), h("code", {}, enlaceTel.replace(/^https?:\/\//, "")),
+        h("p", { class: "nota" }, "Luego elija su papel: Portería o Padres."))),
+    h("div", { class: "unir" },
+      h("div", { class: "unir-ico" }, h("span", {}, "TV")),
+      h("div", {}, h("strong", {}, "Televisor del salón"), h("p", { class: "nota" }, "En el navegador del TV escriba:"), h("code", { class: "grande-code" }, enlaceTv.replace(/^https?:\/\//, "")))),
+    h("div", { class: "acciones" },
+      h("button", { class: "secundario", onclick: () => { if (navigator.share) navigator.share({ title: "PequePass · demostración", text: `Únete a la sala ${SALA}`, url: enlaceTel }); else { navigator.clipboard.writeText(enlaceTel); toast("Enlace copiado"); } } }, "Compartir enlace"),
+      h("button", { class: "secundario", onclick: () => { location.href = "/demo/"; } }, "Salir de la sala")));
+  return c;
+}
+
+// ---------- Modo TV (pantalla del salón) ----------
+function vistaTV() {
+  const cont = h("div", { class: "tv" });
+  const salones = TV === "TODOS" ? S.salones : S.salones.filter((x) => x.id === TV);
+  cont.append(h("div", { class: "tv-cab" },
+    h("div", { class: "marca" }, $(".logo").cloneNode(true), h("div", {}, h("strong", {}, "Salida de hoy"), h("small", {}, "Kínder Los Girasoles"))),
+    h("div", { class: "tv-der" }, h("span", { "data-conexion": "", class: "chip" }), h("span", { class: "reloj", id: "reloj" }, hora(Date.now())))));
+  const grid = h("div", { class: "tv-grid", style: `--cols:${salones.length}` });
+  for (const s of salones) {
+    const abiertos = S.eventos.filter((e) => e.estado === "ANUNCIADO" && nino(e.nino).salon === s.id);
+    const idos = S.eventos.filter((e) => e.estado === "ENTREGADO" && nino(e.nino).salon === s.id).slice(-4).reverse();
+    const col = h("section", { class: "tv-col" },
+      h("div", { class: "tv-salon " + s.color }, h("strong", {}, s.nombre), h("span", {}, `Maestra ${s.maestra}`)));
+    if (!abiertos.length) col.append(h("div", { class: "tv-vacio" }, h("div", { class: "ondas" }, h("span"), h("span"), h("span")), h("span", {}, "Nadie esperando")));
+    for (const e of abiertos) {
+      const a = adulto(e.adulto), n = nino(e.nino);
+      col.append(h("div", { class: "tv-llamado" },
+        h("span", { class: "avatar inicial " + s.color }, n.nombre[0]),
+        h("div", { class: "tv-txt" }, h("strong", {}, n.nombre),
+          h("div", { class: "tv-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`))),
+        h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora))));
+    }
+    if (idos.length) col.append(h("div", { class: "tv-idos" }, h("span", {}, "Ya se fueron"),
+      idos.map((e) => h("span", { class: "chip neutro" }, `${nombreCorto(nino(e.nino))} · ${hora(e.entregado)}`))));
+    grid.append(col);
+  }
+  cont.append(grid);
+  if (!SALA) cont.append(h("p", { class: "consejo" }, "Este TV no está en una sala: abra /tv/CODIGO para verlo sincronizado."));
+  setTimeout(pintarConexion);
+  return cont;
+}

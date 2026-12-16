@@ -1,6 +1,10 @@
-# Servidor estático para la prueba NFC (Railway pone el puerto en $PORT).
-FROM caddy:2-alpine
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY index.html app.js app.css sw.js manifest.webmanifest /srv/
-COPY fonts /srv/fonts
-COPY demo /srv/demo
+# Servidor de la Fase 0: archivos estáticos + salas de la demostración.
+FROM node:22-alpine
+WORKDIR /srv
+COPY server.js /srv/
+COPY index.html app.js app.css sw.js manifest.webmanifest /srv/public/
+COPY fonts /srv/public/fonts
+COPY demo /srv/public/demo
+ENV NODE_ENV=production
+EXPOSE 8080
+CMD ["node", "server.js"]
