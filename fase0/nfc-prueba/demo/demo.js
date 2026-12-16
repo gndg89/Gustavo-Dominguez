@@ -150,6 +150,46 @@ function rolTitulo(quien, texto) {
 
 // ---------- PORTERÍA ----------
 let simAbierto = true;
+
+// Lector NFC real para la demostración. Chrome no puede leer una tarjeta bancaria
+// (no es NDEF), pero sí avisa que acercaron un chip: eso basta para mostrar el recorrido.
+// Cualquier chip cuenta como la tarjeta del adulto elegido en "fisicaComo".
+let lectorDemo = null, lectorEstado = "apagado", fisicaComo = "a1", ultimoToque = 0;
+async function activarLector() {
+  if (!("NDEFReader" in window)) { lectorEstado = "sin-nfc"; return pintar(); }
+  try {
+    lectorDemo = new NDEFReader();
+    await lectorDemo.scan();
+    const alTocar = () => {
+      if (Date.now() - ultimoToque < 1500) return; // una tarjeta apoyada dispara varias veces
+      ultimoToque = Date.now();
+      if (rol !== "porteria") { rol = "porteria"; history.replaceState(null, "", "#porteria"); }
+      fisicaComo === "desconocida" ? simularLectura("desconocida") : simularLectura("tarjeta", fisicaComo);
+    };
+    lectorDemo.addEventListener("reading", alTocar);
+    lectorDemo.addEventListener("readingerror", alTocar);
+    lectorEstado = "activo";
+  } catch (e) {
+    lectorEstado = "error:" + e.message;
+  }
+  pintar();
+}
+function cajaLector() {
+  const sel = h("select", { onchange: (e) => (fisicaComo = e.target.value) },
+    S.adultos.map((a) => h("option", { value: a.id, selected: a.id === fisicaComo }, `${a.nombre} · ${ESTADO[a.estado][0].toLowerCase()}`)),
+    h("option", { value: "desconocida", selected: fisicaComo === "desconocida" }, "Tarjeta desconocida"));
+  const caja = h("div", { class: "tarjeta lector" },
+    h("div", { class: "lector-cab" }, h("strong", {}, "Tarjeta física"),
+      h("span", { class: "chip " + (lectorEstado === "activo" ? "ok" : "neutro") }, lectorEstado === "activo" ? "Lector activo" : "Lector apagado")),
+    h("label", {}, "Al acercar cualquier tarjeta, mostrar a", sel));
+  if (lectorEstado === "activo") caja.append(h("p", { class: "nota" }, "Acerque una tarjeta a la parte de atrás del teléfono. Sirve hasta una bancaria: en la demostración cualquier chip cuenta."));
+  else if (lectorEstado === "sin-nfc") caja.append(h("p", { class: "consejo" }, "Este navegador no tiene NFC. Use Chrome en Android con NFC encendido."));
+  else {
+    if (lectorEstado.startsWith("error:")) caja.append(h("p", { class: "consejo" }, "No se pudo activar el NFC: " + lectorEstado.slice(6)));
+    caja.append(h("button", { class: "ancho", onclick: activarLector }, "Activar lector NFC"));
+  }
+  return caja;
+}
 let G = null; // lectura en pantalla: { adultoId, resultado, metodo, sel: Set }
 async function simularLectura(tipo, id) {
   if (tipo === "desconocida") { G = { resultado: "DESCONOCIDA", metodo: "Tarjeta" }; return pintar(); }
@@ -174,6 +214,7 @@ function vistaPorteria() {
   const cont = h("div", {});
   cont.append(rolTitulo("Lo que ve la portera", "Acerca la tarjeta al teléfono y en un segundo ve la cara del adulto, su carro y a quién puede llevarse."));
   cont.append(h("div", { class: "estado-red" }, h("span", { class: "punto" }), "En línea · lista actualizada ", hora(Date.now())));
+  if (!G) cont.append(cajaLector());
 
   if (!G) {
     cont.append(h("div", { class: "espera" },

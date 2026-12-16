@@ -233,3 +233,10 @@ button.sim .avatar { width: 36px; height: 36px; font-size: 13px; }
   .ficha .foto { width: 100%; max-width: none; aspect-ratio: 4 / 3.2; object-position: center 35%; }
 }
 .familia .familia-ninos + .fila-evento { border-top: 0; }
+
+.lector { margin-top: 14px; }
+.lector-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.lector-cab strong { font-size: 17px; }
+.lector label { display: block; font-size: 13px; font-weight: 800; color: var(--suave); }
+.lector select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-size: 16px; font-weight: 600; color: var(--tinta); background: var(--crema); border: 0; border-radius: 12px; }
+.lector .nota { margin: 10px 0 0; }
