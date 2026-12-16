@@ -10,6 +10,16 @@ No es la Fase 1. No hay servidor, ni HMAC, ni varios colegios: todo vive en el t
 
 Publicada en Railway (proyecto `pequepass-prueba-nfc`, servicio `prueba-nfc`): **https://prueba-nfc-production.up.railway.app**. Cada push que cambia esta carpeta se vuelve a publicar solo. El fundador confirmó que carga en su Android (14-dic-2026).
 
+## Demostración en varios aparatos
+
+`/demo/` muestra los cuatro paneles (portería, padres, dirección y maestras) con datos ficticios. Con **Conectar → Crear sala**, varios aparatos comparten la misma demostración en vivo:
+
+- Teléfono del portero: `/d/CÓDIGO` → pestaña Portería (lector NFC y cámara para el QR).
+- Teléfono del padre: `/d/CÓDIGO` → pestaña Padres (QR que cambia cada 30 s).
+- Televisor del salón: `/tv/CÓDIGO` (pantalla grande de los dos salones).
+
+El servidor (`server.js`, Node sin dependencias) guarda las salas en memoria: se borran al volver a publicar o reiniciar el servicio. No guarda datos reales.
+
 ## Qué hace
 
 - **Registro:** pide nombre, parentesco, placa, niños y foto (la toma con la cámara y la reduce a 600 px). Al acercar una tarjeta en blanco, guarda su número de serie y graba el token de prueba `sp0.<id>`.
