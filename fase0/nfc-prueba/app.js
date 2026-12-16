@@ -140,7 +140,7 @@ async function vincular(ev, serie) {
 function mostrarFicha(p) {
   const b = $("banner");
   b.className = "banner " + (p.revocada ? "rojo" : "verde");
-  b.textContent = p.revocada ? "ROJO · AUTORIZACIÓN REVOCADA" : "VERDE · AUTORIZADO";
+  b.textContent = p.revocada ? "Autorización revocada" : "Autorizado";
   $("fFoto").src = fotos.get(p.id);
   $("fNombre").textContent = p.nombre;
   $("fParentesco").textContent = p.parentesco || "";
@@ -151,7 +151,7 @@ function mostrarFicha(p) {
 function mostrarDesconocida() {
   const b = $("banner");
   b.className = "banner rojo";
-  b.textContent = "ROJO · TARJETA DESCONOCIDA";
+  b.textContent = "Tarjeta desconocida";
   $("ficha").hidden = true;
 }
 // Chrome detectó un chip NFC pero no pudo leerlo como NDEF: pasa con tarjetas
@@ -224,7 +224,7 @@ function pintarLista() {
     const img = document.createElement("img"); img.src = fotos.get(p.id); img.alt = "";
     const info = document.createElement("div"); info.className = "info";
     info.textContent = `${p.nombre} · ${p.parentesco || "—"} · ${p.serie ? "tarjeta " + p.serie : "sin tarjeta"}`;
-    if (p.revocada) { const r = document.createElement("span"); r.className = "rev"; r.textContent = " REVOCADA"; info.append(r); }
+    if (p.revocada) { const r = document.createElement("span"); r.className = "rev"; r.textContent = "Revocada"; info.append(r); }
     const bRev = document.createElement("button"); bRev.className = "secundario";
     bRev.textContent = p.revocada ? "Reactivar" : "Revocar";
     bRev.onclick = async () => { p.revocada = !p.revocada; await tx("personas", "readwrite", (s) => s.put(p)); await cargarPersonas(); };
@@ -245,6 +245,7 @@ function percentil(ordenados, q) {
   if (!ordenados.length) return 0;
   return ordenados[Math.min(ordenados.length - 1, Math.ceil(q * ordenados.length) - 1)];
 }
+const ETIQUETA = { VERDE: "Autorizado", ROJO: "Revocada", DESCONOCIDA: "Desconocida", ERROR_LECTURA: "No legible" };
 async function pintarResultados() {
   const todasL = await todas("lecturas");
   const ls = todasL.filter((l) => !l.simulada);
@@ -260,7 +261,7 @@ async function pintarResultados() {
   const tb = $("log"); tb.innerHTML = "";
   for (const l of todasL.slice().reverse()) {
     const tr = document.createElement("tr");
-    for (const v of [new Date(l.hora).toLocaleTimeString(), `${l.resultado} ${l.nombre}${l.simulada ? " (simulada)" : ""}`, l.ms ?? "—", l.enLinea ? "sí" : "no"]) {
+    for (const v of [new Date(l.hora).toLocaleTimeString(), `${ETIQUETA[l.resultado] || l.resultado}${l.nombre ? " · " + l.nombre : ""}${l.simulada ? " (simulada)" : ""}`, l.ms ?? "—", l.enLinea ? "sí" : "no"]) {
       const td = document.createElement("td"); td.textContent = v; tr.append(td);
     }
     tb.append(tr);

@@ -3,16 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#FBF7F2">
 <title>PequePass · Prueba NFC (Fase 0a)</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header>
-  <strong>PequePass · prueba NFC</strong>
+  <div class="marca">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#FF8A73"/>
+      <path d="M14 29V11h7.2a6 6 0 0 1 0 12H14" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="29" cy="29" r="3.4" fill="#FFC857"/>
+    </svg>
+    <div>
+      <strong>Peque<span>Pass</span></strong>
+      <small>Retiro seguro · prueba NFC</small>
+    </div>
+  </div>
   <span id="red" class="pill">…</span>
 </header>
+<div class="franja" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
 <p id="aviso" class="aviso" hidden></p>
 
@@ -24,11 +36,11 @@
 
 <!-- PORTERÍA -->
 <section id="porteria">
-  <button id="btnEscanear" class="grande">Empezar a leer tarjetas</button>
+  <button id="btnEscanear" class="grande escanear">Empezar a leer tarjetas</button>
   <div id="banner" class="banner espera">Acerque una tarjeta</div>
   <div id="ficha" hidden>
     <img id="fFoto" alt="Foto del adulto">
-    <div>
+    <div class="datos">
       <h2 id="fNombre"></h2>
       <p id="fParentesco"></p>
       <p id="fPlaca" class="placa"></p>
@@ -45,7 +57,11 @@
 
 <!-- REGISTRO -->
 <section id="registro" hidden>
-  <form id="formPersona">
+  <div class="titulo">
+    <h2>Registrar adulto autorizado</h2>
+    <p>Foto, vehículo y los niños que puede retirar.</p>
+  </div>
+  <form id="formPersona" class="tarjeta">
     <label>Nombre <input name="nombre" required></label>
     <label>Parentesco <input name="parentesco" placeholder="Madre, abuelo, chofer…"></label>
     <label>Vehículo y placa <input name="placa" placeholder="Corolla gris · AB123CD"></label>
@@ -54,16 +70,22 @@
     <button class="grande">Guardar y vincular tarjeta</button>
   </form>
   <p id="estadoVinculo" class="aviso" hidden></p>
-  <h3>Personas registradas</h3>
+  <h3 class="subtitulo">Personas registradas</h3>
   <ul id="lista"></ul>
 </section>
 
 <!-- RESULTADOS -->
 <section id="resultados" hidden>
+  <div class="titulo">
+    <h2>Resultados de la prueba</h2>
+    <p>Tiempo desde la lectura hasta que la foto está en pantalla.</p>
+  </div>
   <div id="stats" class="stats"></div>
-  <button id="btnCsv">Descargar CSV</button>
-  <button id="btnBorrarLog" class="secundario">Borrar lecturas</button>
-  <table>
+  <div class="acciones">
+    <button id="btnCsv">Descargar CSV</button>
+    <button id="btnBorrarLog" class="secundario">Borrar lecturas</button>
+  </div>
+  <table class="tarjeta">
     <thead><tr><th>Hora</th><th>Resultado</th><th>ms</th><th>Red</th></tr></thead>
     <tbody id="log"></tbody>
   </table>
