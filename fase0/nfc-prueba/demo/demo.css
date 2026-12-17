@@ -303,3 +303,28 @@ body.modo-tv main { max-width: none; padding: 3vh 3vw; }
 .tv-idos { display: flex; flex-wrap: wrap; align-items: center; gap: .8vw; font-size: 2vh; font-weight: 800; color: var(--suave); }
 .tv-idos .chip { font-size: 2vh; padding: .5vh 1vw; }
 .cab-botones .mini { white-space: nowrap; }
+
+/* ---------- Anuncio a pantalla completa ---------- */
+.anuncio {
+  position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2vh; padding: 4vh 4vw; text-align: center; color: #fff; animation: anuncio-entra .45s ease-out;
+}
+.anuncio.coral { background: radial-gradient(circle at 30% 20%, #FFB4A3, #FF8A73 55%, #F06F59); }
+.anuncio.cielo { background: radial-gradient(circle at 30% 20%, #A9D7F5, #6FB7E9 55%, #4E9BD3); }
+.anuncio.sale { animation: anuncio-sale .45s ease-in forwards; }
+@keyframes anuncio-entra { from { opacity: 0; transform: scale(1.04); } }
+@keyframes anuncio-sale { to { opacity: 0; transform: scale(.98); } }
+.anuncio-etq { font-size: clamp(20px, 4.5vh, 48px); font-weight: 800; opacity: .9; }
+.anuncio strong { font-size: clamp(44px, 14vh, 160px); font-weight: 800; letter-spacing: -.03em; line-height: 1; text-shadow: 0 4px 30px rgba(0,0,0,.12); }
+.anuncio-salon { padding: .6vh 2.4vw; border-radius: 999px; background: rgba(255,255,255,.22); font-size: clamp(18px, 3.6vh, 40px); font-weight: 800; }
+.anuncio-quien { display: flex; align-items: center; gap: 1.6vw; margin-top: 2vh; padding: 1.2vh 2vw 1.2vh 1.2vh; border-radius: 999px; background: rgba(255,255,255,.95); color: var(--tinta); font-size: clamp(16px, 3.2vh, 36px); font-weight: 800; }
+.anuncio-quien .avatar { width: clamp(44px, 8vh, 96px); height: clamp(44px, 8vh, 96px); }
+
+.activar-sonido {
+  position: fixed; left: 50%; bottom: 4vh; transform: translateX(-50%); z-index: 35;
+  padding: 2vh 4vw; font-size: clamp(18px, 3.4vh, 36px); border-radius: 999px; background: var(--coral); color: #fff;
+  box-shadow: 0 12px 30px rgba(255,138,115,.45); animation: latido-btn 1.8s ease-in-out infinite;
+}
+.activar-sonido:focus { outline: 4px solid var(--sol); outline-offset: 4px; }
+@keyframes latido-btn { 50% { transform: translateX(-50%) scale(1.04); } }
+.probar-sonido { display: block; margin: 20px auto 0; }

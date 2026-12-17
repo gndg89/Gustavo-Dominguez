@@ -4,6 +4,7 @@
 // Sin dependencias. Los datos de las salas son ficticios y se pierden al reiniciar.
 "use strict";
 const http = require("http");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -26,14 +27,16 @@ function sala(codigo, crear) {
   let s = salas.get(codigo);
   if (!s && crear) {
     if (salas.size >= MAX_SALAS) return null;
-    s = { version: 0, state: null, clientes: new Set(), tocada: Date.now() };
+    // inst cambia si la sala se crea de nuevo (por ejemplo, tras reiniciar el servidor):
+    // así los aparatos saben que deben aceptar la versión nueva aunque sea menor.
+    s = { inst: crypto.randomBytes(4).toString("hex"), version: 0, state: null, clientes: new Set(), tocada: Date.now() };
     salas.set(codigo, s);
   }
   if (s) s.tocada = Date.now();
   return s;
 }
 function difundir(s) {
-  const msg = `data: ${JSON.stringify({ version: s.version, state: s.state })}\n\n`;
+  const msg = `data: ${JSON.stringify(foto(s))}\n\n`;
   for (const c of s.clientes) c.write(msg);
 }
 setInterval(() => {
@@ -41,6 +44,7 @@ setInterval(() => {
   for (const [k, s] of salas) if (s.tocada < limite && s.clientes.size === 0) salas.delete(k);
 }, 3600 * 1000).unref();
 
+const foto = (s) => ({ inst: s.inst, version: s.version, state: s.state });
 function json(res, status, cuerpo) {
   res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
   res.end(JSON.stringify(cuerpo));
@@ -61,15 +65,16 @@ async function api(req, res, codigo, resto) {
     const s = sala(codigo, true);
     if (!s) return json(res, 503, { error: "lleno" });
     res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive", "x-accel-buffering": "no" });
-    res.write(`data: ${JSON.stringify({ version: s.version, state: s.state })}\n\n`);
+    res.write(`data: ${JSON.stringify(foto(s))}\n\n`);
     s.clientes.add(res);
     const ping = setInterval(() => res.write(": ping\n\n"), 20000);
     req.on("close", () => { clearInterval(ping); s.clientes.delete(res); });
     return;
   }
   if (resto === "" && req.method === "GET") {
-    const s = sala(codigo, false);
-    return json(res, 200, s ? { version: s.version, state: s.state } : { version: 0, state: null });
+    const s = sala(codigo, true);
+    if (!s) return json(res, 503, { error: "lleno" });
+    return json(res, 200, foto(s));
   }
   if (resto === "" && req.method === "PUT") {
     let datos;
@@ -78,10 +83,10 @@ async function api(req, res, codigo, resto) {
     const s = sala(codigo, true);
     if (!s) return json(res, 503, { error: "lleno" });
     // Concurrencia optimista: si otro aparato escribió antes, se devuelve lo último.
-    if (datos.base !== s.version) return json(res, 409, { version: s.version, state: s.state });
+    if (datos.base !== s.version || (datos.inst && datos.inst !== s.inst)) return json(res, 409, foto(s));
     s.state = datos.state; s.version += 1;
     difundir(s);
-    return json(res, 200, { version: s.version });
+    return json(res, 200, { inst: s.inst, version: s.version });
   }
   json(res, 404, { error: "ruta" });
 }

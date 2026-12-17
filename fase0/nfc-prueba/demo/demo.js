@@ -3,6 +3,11 @@
 // Las pestañas comparten el estado: lo que pasa en Portería llega a Maestras, etc.
 "use strict";
 
+// Compatibilidad con navegadores de TV antiguos.
+if (!Array.prototype.at) Array.prototype.at = function (i) { i = Math.trunc(i) || 0; if (i < 0) i += this.length; return this[i]; };
+if (!Array.prototype.flat) Array.prototype.flat = function (d = 1) { return d < 1 ? this.slice() : this.reduce((acc, x) => acc.concat(Array.isArray(x) ? x.flat(d - 1) : x), []); };
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { this.textContent = ""; this.append(...n); };
+
 // ---------- Utilidades ----------
 const $ = (s, r = document) => r.querySelector(s);
 function h(tag, props, ...kids) {
@@ -113,29 +118,43 @@ const ORIGEN = location.origin;
 // volver a aplicar sobre datos más nuevos si otro aparato escribió antes.
 function cambiar(fn) {
   fn();
+  detectarAnuncios();
   if (!SALA) { localStorage.setItem(CLAVE, JSON.stringify(S)); return pintar(); }
   pintar();
   enviar(fn, 0);
 }
+let inst = null, tuveDatos = false, sembrando = false;
 async function enviar(fn, intento) {
   try {
-    const r = await fetch(`/api/salas/${SALA}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ base: version, state: S }) });
+    const r = await fetch(`/api/salas/${SALA}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ inst, base: version, state: S }) });
     const d = await r.json();
-    if (r.status === 409 && intento < 4) { S = d.state || semilla(); version = d.version; fn(); pintar(); return enviar(fn, intento + 1); }
-    if (r.ok) version = Math.max(version, d.version);
+    if (r.status === 409 && intento < 4) { inst = d.inst; S = d.state || semilla(); version = d.version; fn(); detectarAnuncios(); pintar(); return enviar(fn, intento + 1); }
+    if (r.ok) { inst = d.inst; version = Math.max(version, d.version); tuveDatos = true; sembrando = false; marcarConectado(); }
   } catch { conexion = "caida"; pintarConexion(); toast("Sin conexión con la sala; reintentando…"); }
 }
+// Llega una foto de la sala (por la conexión en vivo o por la consulta de respaldo).
+function recibir(d) {
+  if (d.inst !== inst) { inst = d.inst; version = 0; } // sala nueva o servidor reiniciado
+  if (!d.state) { if (!sembrando) { sembrando = true; cambiar(() => { if (!tuveDatos) S = semilla(); }); } return; } // sala vacía: la llena este aparato
+  if (d.version <= version) return;
+  version = d.version; S = d.state; tuveDatos = true; sembrando = false;
+  detectarAnuncios();
+  repintarSeguro();
+}
+function marcarConectado() { if (conexion !== "ok") { conexion = "ok"; pintarConexion(); } }
 function conectarSala() {
-  const es = new EventSource(`/api/salas/${SALA}/eventos`);
-  es.onopen = () => { conexion = "ok"; pintarConexion(); };
-  es.onerror = () => { conexion = "caida"; pintarConexion(); };
-  es.onmessage = (ev) => {
-    const d = JSON.parse(ev.data);
-    if (!d.state) { if (version === 0) cambiar(() => { S = semilla(); }); return; } // sala nueva: la siembra el primero
-    if (d.version <= version) return;
-    version = d.version; S = d.state;
-    repintarSeguro();
+  if ("EventSource" in window) {
+    const es = new EventSource(`/api/salas/${SALA}/eventos`);
+    es.onopen = marcarConectado;
+    es.onmessage = (ev) => { marcarConectado(); recibir(JSON.parse(ev.data)); };
+  }
+  // Respaldo: algunos navegadores de TV o redes cortan la conexión en vivo.
+  const consultar = async () => {
+    try { const r = await fetch(`/api/salas/${SALA}`, { cache: "no-store" }); if (r.ok) { marcarConectado(); recibir(await r.json()); } }
+    catch { conexion = "caida"; pintarConexion(); }
   };
+  consultar();
+  setInterval(consultar, 3000);
 }
 // No borrar lo que alguien está escribiendo en un formulario.
 function repintarSeguro() {
@@ -596,6 +615,7 @@ function pintar() {
   const pos = scrollY;
   const v = VISTAS[rol]();
   if (panelConectar && rol !== "tv") v.prepend(vistaConectar());
+  const bs = barraSonido(); if (bs) v.append(bs);
   $("#vista").replaceChildren(v);
   scrollTo(0, pos);
   if (rol === "padres") { qrPaso = -1; pintarQr(); }
@@ -615,6 +635,7 @@ setInterval(() => {
 }, 1000);
 if (TV) document.body.classList.add("modo-tv");
 pintarConexion();
+detectarAnuncios();
 if (SALA) conectarSala();
 pintar();
 
@@ -681,4 +702,73 @@ function vistaTV() {
   if (!SALA) cont.append(h("p", { class: "consejo" }, "Este TV no está en una sala: abra /tv/CODIGO para verlo sincronizado."));
   setTimeout(pintarConexion);
   return cont;
+}
+
+// ---------- Anuncio con sonido y voz (TV y pestaña Maestras) ----------
+// Los navegadores no dejan sonar nada hasta que alguien toca la pantalla una vez:
+// por eso el TV muestra "Activar sonido" al abrir.
+var vistos = null, audio = null, sonidoListo = false, cola = [], anunciando = false;
+function detectarAnuncios() {
+  const abiertos = S.eventos.filter((e) => e.estado === "ANUNCIADO");
+  if (!vistos) { vistos = new Set(abiertos.map((e) => e.id)); return; }
+  const nuevos = abiertos.filter((e) => !vistos.has(e.id));
+  nuevos.forEach((e) => vistos.add(e.id));
+  if (rol !== "tv" && rol !== "maestras") return;
+  for (const e of nuevos) {
+    const n = nino(e.nino); if (!n) continue;
+    if (rol === "maestras" && n.salon !== salonVista) continue;
+    if (rol === "tv" && TV !== "TODOS" && n.salon !== TV) continue;
+    cola.push(e);
+  }
+  if (!anunciando) siguienteAnuncio();
+}
+function siguienteAnuncio() {
+  const e = cola.shift();
+  if (!e) { anunciando = false; return; }
+  anunciando = true;
+  const a = adulto(e.adulto), n = nino(e.nino), s = salon(n.salon);
+  const capa = h("div", { class: "anuncio " + s.color, onclick: () => cerrar() },
+    h("span", { class: "anuncio-etq" }, "Vinieron a buscar a"),
+    h("strong", {}, n.nombre),
+    h("span", { class: "anuncio-salon" }, s.nombre),
+    a ? h("div", { class: "anuncio-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`)) : null);
+  document.body.append(capa);
+  let cerrado = false;
+  const cerrar = () => { if (cerrado) return; cerrado = true; capa.classList.add("sale"); setTimeout(() => { capa.remove(); siguienteAnuncio(); }, 450); };
+  campana();
+  setTimeout(() => hablar(`Vinieron a buscar a ${n.nombre}, de ${s.nombre}.${a ? ` Llegó ${a.nombre}, ${a.parentesco.toLowerCase()}.` : ""}`), 900);
+  setTimeout(cerrar, 7000);
+}
+function activarSonido() {
+  try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  sonidoListo = true;
+  campana();
+  hablar("Sonido activado");
+  pintar();
+}
+function campana() {
+  if (!audio) return;
+  const t = audio.currentTime + 0.02;
+  [[784, 0], [1047, 0.32]].forEach(([f, d]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t + d);
+    g.gain.exponentialRampToValueAtTime(0.35, t + d + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.1);
+    o.connect(g).connect(audio.destination); o.start(t + d); o.stop(t + d + 1.2);
+  });
+}
+function hablar(texto) {
+  if (!sonidoListo || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(texto);
+  const voces = speechSynthesis.getVoices();
+  const voz = voces.find((v) => /^es[-_](VE|US|MX|419)/i.test(v.lang)) || voces.find((v) => /^es/i.test(v.lang));
+  if (voz) u.voice = voz;
+  u.lang = voz ? voz.lang : "es-ES"; u.rate = 0.95;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function barraSonido() {
+  if (rol !== "tv" && rol !== "maestras") return null;
+  if (!sonidoListo) return h("button", { class: "activar-sonido", autofocus: true, onclick: activarSonido }, "🔔  Activar sonido y voz");
+  return h("button", { class: "probar-sonido mini", onclick: () => { const e = { id: "prueba", adulto: "a1", nino: rol === "maestras" && salonVista === "KB" ? "n2" : "n1" }; cola.push(e); if (!anunciando) siguienteAnuncio(); } }, "Probar anuncio");
 }
