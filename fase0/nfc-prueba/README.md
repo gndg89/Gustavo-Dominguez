@@ -17,6 +17,9 @@ Publicada en Railway (proyecto `pequepass-prueba-nfc`, servicio `prueba-nfc`): *
 - Teléfono del portero: `/d/CÓDIGO` → pestaña Portería (lector NFC y cámara para el QR).
 - Teléfono del padre: `/d/CÓDIGO` → pestaña Padres (QR que cambia cada 30 s).
 - Televisor del salón: `/tv/CÓDIGO` (pantalla grande de los dos salones).
+- TV de un solo salón: `/tv/CÓDIGO/MA` (Maternal A) o `/tv/CÓDIGO/KB` (Kínder B). Se escribe una vez y se guarda como página de inicio del TV; el código puede ser fijo (por ejemplo `GIRA`) para que la dirección no cambie.
+- Tarjetas: Dirección solo las **pide**; las vincula el equipo PequePass (pestaña PequePass) y se cobran US$8 las adicionales. Las de los dos padres van en el plan.
+- Al marcar "Entregado", los dos padres reciben el aviso (en la demo, en la pestaña Padres con "Teléfono de María" / "Teléfono de Carlos").
 
 El servidor (`server.js`, Node sin dependencias) guarda las salas en memoria: se borran al volver a publicar o reiniciar el servicio. No guarda datos reales.
 

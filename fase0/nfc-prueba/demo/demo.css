@@ -328,3 +328,45 @@ body.modo-tv main { max-width: none; padding: 3vh 3vw; }
 .activar-sonido:focus { outline: 4px solid var(--sol); outline-offset: 4px; }
 @keyframes latido-btn { 50% { transform: translateX(-50%) scale(1.04); } }
 .probar-sonido { display: block; margin: 20px auto 0; }
+
+/* Pestaña PequePass y 5 pestañas en el teléfono */
+@media (max-width: 420px) { #roles button { font-size: 11.5px; } #roles { width: calc(100% - 24px); } }
+.fila-evento.total { border-top: 2px solid var(--borde) !important; }
+.fila-evento.total strong { font-size: 18px; }
+.avisado { color: var(--verde) !important; font-weight: 800 !important; }
+
+/* Avisos de los padres */
+.avisos .aviso { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--arena); }
+.avisos .aviso:nth-child(2) { border-top: 0; }
+.aviso-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.aviso.ok .aviso-ico { background: #DDF3EA; color: var(--verde); }
+.aviso.sol .aviso-ico { background: #FFF1CF; }
+.aviso strong { display: block; font-size: 15px; }
+.aviso span { font-size: 13px; color: var(--suave); font-weight: 600; }
+
+/* Notificación tipo push */
+#notifs { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 45; width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
+.notif {
+  padding: 12px 16px; border-radius: 20px; background: rgba(255,255,255,.97); box-shadow: 0 16px 40px rgba(31,42,68,.22);
+  display: flex; flex-direction: column; gap: 2px; animation: notif-baja .35s ease-out;
+}
+.notif.sale { animation: notif-sube .35s ease-in forwards; }
+@keyframes notif-baja { from { transform: translateY(-120%); opacity: 0; } }
+@keyframes notif-sube { to { transform: translateY(-60%); opacity: 0; } }
+.notif-cab { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; color: var(--suave); margin-bottom: 2px; }
+.notif-cab .logo { width: 18px; height: 18px; }
+.notif strong { font-size: 15px; }
+.notif > span { font-size: 13.5px; color: var(--suave); font-weight: 600; }
+
+.probar-sonido { display: flex; gap: 8px; justify-content: center; margin: 20px auto 0; }
+
+/* Direcciones de los TV */
+.lista-tv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; margin-top: 6px; }
+.lista-tv span { font-size: 13px; font-weight: 700; color: var(--suave); }
+.lista-tv code { font-size: 14px; }
+
+/* Selector de salón en el TV (se maneja con el control remoto) */
+.tv-sel { display: flex; gap: .6vw; }
+.tv-sel button { margin: 0; padding: .8vh 1.4vw; font-size: 1.9vh; border-radius: 999px; background: var(--arena); color: var(--suave); box-shadow: none; }
+.tv-sel button.activa { background: var(--tinta); color: #fff; }
+.tv-sel button:focus { outline: 3px solid var(--sol); outline-offset: 2px; }

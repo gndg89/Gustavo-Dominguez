@@ -118,7 +118,7 @@ http.createServer((req, res) => {
   let m;
   if ((m = p.match(/^\/api\/salas\/([^/]+)(\/eventos)?$/))) return api(req, res, m[1].toUpperCase(), m[2] || "");
   // Enlaces cortos para escribir en un TV o mandar por WhatsApp.
-  if ((m = p.match(/^\/tv\/([A-Za-z0-9]{3,8})\/?$/))) { res.writeHead(302, { location: `/demo/?sala=${m[1].toUpperCase()}&tv=todos` }); return res.end(); }
+  if ((m = p.match(/^\/tv\/([A-Za-z0-9]{3,8})(?:\/([A-Za-z0-9]{1,8}))?\/?$/))) { res.writeHead(302, { location: `/demo/?sala=${m[1].toUpperCase()}&tv=${(m[2] || "todos").toUpperCase()}` }); return res.end(); }
   if ((m = p.match(/^\/d\/([A-Za-z0-9]{3,8})\/?$/))) { res.writeHead(302, { location: `/demo/?sala=${m[1].toUpperCase()}` }); return res.end(); }
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
   servir(req, res, p);

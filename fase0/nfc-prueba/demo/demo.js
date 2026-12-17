@@ -29,6 +29,8 @@ function hace(ms) {
   const s = Math.max(0, Math.round((Date.now() - ms) / 1000));
   if (s < 60) return "hace un momento";
   const m = Math.round(s / 60);
+  if (m >= 1440) { const d = Math.round(m / 1440); return d === 1 ? "hace 1 día" : `hace ${d} días`; }
+  if (m >= 90) return `hace ${Math.round(m / 60)} h`;
   return m === 1 ? "hace 1 min" : `hace ${m} min`;
 }
 function toast(msg) {
@@ -67,7 +69,8 @@ function retrato(look) {
 }
 
 // ---------- Datos de ejemplo ----------
-const CLAVE = "pequepass-demo-v1";
+const CLAVE = "pequepass-demo-v2";
+const PRECIO_TARJETA = 8; // US$ por tarjeta adicional (las de los titulares van incluidas en el plan)
 function semilla() {
   const ahora = Date.now();
   return {
@@ -91,10 +94,14 @@ function semilla() {
       { id: "a6", nombre: "Luis González", parentesco: "Padre", titular: true, familia: "f3", ninos: ["n4"], vehiculo: "Fortuner negra", placa: "AE654LM", tarjeta: "TJ-0105", estado: "ACTIVO", look: 5 },
       { id: "a7", nombre: "Pedro Salas", parentesco: "Chofer", titular: false, familia: "f2", ninos: ["n3"], vehiculo: "Corolla negro", placa: "AF987NP", tarjeta: "TJ-0106", estado: "REVOCADO", revocadoPor: "a5", look: 6 },
       { id: "a8", nombre: "Gabriela Herrera", parentesco: "Madre", titular: true, familia: "f4", ninos: ["n5"], vehiculo: "Tucson plata", placa: "AG147QR", tarjeta: "TJ-0107", estado: "ACTIVO", look: 7 },
+      { id: "a9", nombre: "Elena Castillo", parentesco: "Tía", titular: false, familia: "f4", ninos: ["n5"], vehiculo: "Sentra blanco", placa: "AH258ST", tarjeta: null, estado: "ACTIVO", aprobaciones: ["a8"], solicitud: ahora - 2 * 86400000, look: 1 },
     ],
     pool: ["TJ-0108", "TJ-0109", "TJ-0110", "TJ-0111", "TJ-0112"],
+    cobros: [
+      { id: "c1", adulto: "a3", tarjeta: "TJ-0103", monto: PRECIO_TARJETA, hora: ahora - 6 * 86400000 },
+    ],
     eventos: [
-      { id: "e1", adulto: "a6", nino: "n4", metodo: "Tarjeta", hora: ahora - 14 * 60000, estado: "ENTREGADO", entregado: ahora - 12 * 60000 },
+      { id: "e1", adulto: "a6", nino: "n4", metodo: "Tarjeta", hora: ahora - 14 * 60000, estado: "ENTREGADO", entregado: ahora - 12 * 60000, entregadoPor: "Maestra Luisa Martínez", avisados: ["a6"] },
     ],
   };
 }
@@ -185,7 +192,7 @@ async function codigoTotp(paso) {
   return String(n).padStart(6, "0");
 }
 const pasoActual = () => Math.floor(Date.now() / 30000);
-async function qrVigente() { return `pq1.a1.${await codigoTotp(pasoActual())}`; }
+async function qrVigente() { return `pq1.${YO}.${await codigoTotp(pasoActual())}`; }
 async function verificarQr(texto) {
   const [pre, id, cod] = texto.split(".");
   if (pre !== "pq1") return null;
@@ -305,13 +312,17 @@ function avisarSalon() {
   });
   toast(`Aviso enviado: ${ninos.map((n) => nombreCorto(nino(n))).join(" y ")}`);
 }
-function marcarEntregado(eventoId) {
+function marcarEntregado(eventoId, por) {
   const t = Date.now();
   cambiar(() => {
     const e = S.eventos.find((x) => x.id === eventoId);
-    if (e && e.estado === "ANUNCIADO") { e.estado = "ENTREGADO"; e.entregado = t; }
+    if (e && e.estado === "ANUNCIADO") {
+      e.estado = "ENTREGADO"; e.entregado = t; e.entregadoPor = por;
+      e.avisados = titulares(nino(e.nino).familia).map((x) => x.id); // los dos padres reciben el aviso
+    }
   });
 }
+const nombresAvisados = (e) => (e.avisados || []).map((id) => adulto(id)).filter(Boolean).map(nombreCorto).join(" y ");
 const conAdulto = (id, fn) => () => cambiar(() => { const x = adulto(id); if (x) fn(x); });
 function vistaPorteria() {
   const cont = h("div", {});
@@ -380,7 +391,7 @@ function vistaPorteria() {
     cont.append(h("div", { class: "fila-evento" }, foto(a),
       h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, `${a.nombre} · ${salon(n.salon).nombre}`)),
       h("div", { class: "lado" }, h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)),
-        h("button", { class: "mini", onclick: () => { marcarEntregado(e.id); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}`); } }, "Entregado"))));
+        h("button", { class: "mini", onclick: () => { marcarEntregado(e.id, "Portería"); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}. Avisamos a sus padres.`); } }, "Entregado"))));
   }
 
   // Simulador
@@ -397,14 +408,29 @@ function vistaPorteria() {
 }
 
 // ---------- PADRES (sesión de María Fernanda, titular) ----------
-const YO = "a1";
+let YO = "a1";
 function vistaPadres() {
   const yo = adulto(YO), fam = yo.familia;
   const cont = h("div", {});
   cont.append(rolTitulo("Lo que ve el padre o la madre", "Desde su celular: su QR por si olvida la tarjeta, quién puede buscar a sus hijos y cómo va la salida de hoy."));
 
+  cont.append(h("div", { class: "selector" }, titulares(fam).map((t) =>
+    h("button", { class: t.id === YO ? "activa" : "", onclick: () => { YO = t.id; pintar(); } }, `Teléfono de ${nombreCorto(t)}`))));
   cont.append(h("div", { class: "saludo" }, foto(yo),
     h("div", {}, h("strong", {}, `Hola, ${nombreCorto(yo)}`), h("span", {}, hijosDe(fam).map((n) => nombreCorto(n)).join(" y ") + " · Kínder Los Girasoles"))));
+
+  // Avisos: lo mismo que le llega como notificación al teléfono
+  const misEventos = S.eventos.filter((e) => nino(e.nino) && nino(e.nino).familia === fam).sort((x, y) => (y.entregado || y.hora) - (x.entregado || x.hora)).slice(0, 4);
+  if (misEventos.length) {
+    const av = h("div", { class: "tarjeta avisos" }, h("div", { class: "lector-cab" }, h("strong", {}, "Avisos de hoy"), h("span", { class: "chip neutro" }, "les llega a los dos padres")));
+    for (const e of misEventos) {
+      const [tit, txt] = textoAviso(e);
+      av.append(h("div", { class: "aviso " + (e.estado === "ENTREGADO" ? "ok" : "sol") },
+        h("span", { class: "aviso-ico" }, e.estado === "ENTREGADO" ? "✓" : "🚗"),
+        h("div", {}, h("strong", {}, tit), h("span", {}, txt))));
+    }
+    cont.append(av);
+  }
 
   // QR
   const qr = h("div", { class: "tarjeta qr" },
@@ -457,6 +483,12 @@ function vistaPadres() {
   cont.append(h("p", { class: "nota" }, "Cualquiera de los dos padres puede revocar solo. Para autorizar a alguien nuevo hacen falta los dos."));
   return cont;
 }
+function textoAviso(e) {
+  const a = adulto(e.adulto), n = nino(e.nino), quien = a ? (a.id === YO ? "tú" : `${a.nombre} (${a.parentesco.toLowerCase()})`) : "un adulto";
+  if (e.estado === "ENTREGADO")
+    return [`${n.nombre} ya salió del kínder`, `Se fue con ${quien} · ${hora(e.entregado)}${e.entregadoPor ? ` · lo entregó ${e.entregadoPor}` : ""}`];
+  return [`Vinieron a buscar a ${n.nombre}`, `${a ? (a.id === YO ? "Llegaste" : `Llegó ${a.nombre} (${a.parentesco.toLowerCase()})`) : "Llegó un adulto"} · ${hora(e.hora)} · ${e.metodo}`];
+}
 let qrPaso = -1;
 async function pintarQr() {
   const caja = $("#qrCaja"); if (!caja) return;
@@ -475,16 +507,17 @@ async function pintarQr() {
 let formAbierto = false;
 function vistaDireccion() {
   const cont = h("div", {});
-  cont.append(rolTitulo("Lo que ve Dirección", "Administra quién puede retirar a cada niño, registra las aprobaciones de los padres y vincula las tarjetas."));
+  cont.append(rolTitulo("Lo que ve Dirección", "Administra quién puede retirar a cada niño y registra las aprobaciones de los padres. Las tarjetas se las pide a PequePass."));
 
   const activos = S.adultos.filter((a) => a.estado === "ACTIVO").length;
   const pend = S.adultos.filter((a) => a.estado === "PENDIENTE");
   const sinTarjeta = S.adultos.filter((a) => a.estado === "ACTIVO" && !a.tarjeta).length;
+  const pedidas = S.adultos.filter((a) => (a.solicitud && !a.tarjeta) || a.envio).length;
   cont.append(h("div", { class: "cifras" },
     h("div", { "data-tono": "cielo" }, h("b", {}, S.ninos.length), "Niños"),
     h("div", { "data-tono": "ok" }, h("b", {}, activos), "Adultos autorizados"),
     h("div", { "data-tono": "sol" }, h("b", {}, pend.length), "Esperan aprobación"),
-    h("div", { "data-tono": "lila" }, h("b", {}, S.pool.length), "Tarjetas disponibles")));
+    h("div", { "data-tono": "lila" }, h("b", {}, pedidas), "Tarjetas pedidas")));
 
   if (pend.length) {
     cont.append(h("h3", { class: "subtitulo" }, "Esperan aprobación"));
@@ -503,6 +536,7 @@ function vistaDireccion() {
   // Agregar adulto
   cont.append(h("button", { class: "grande", onclick: () => { formAbierto = !formAbierto; pintar(); } }, formAbierto ? "Cerrar formulario" : "+ Agregar adulto autorizado"));
   if (formAbierto) cont.append(formularioAdulto());
+  cont.append(h("p", { class: "consejo" }, "Las tarjetas las codifica y vincula PequePass: el colegio no puede crear tarjetas. Dirección las pide aquí, llegan en el lote de la semana y las entrega al adulto."));
 
   // Por familia
   cont.append(h("h3", { class: "subtitulo" }, "Niños y quién puede buscarlos"));
@@ -512,8 +546,12 @@ function vistaDireccion() {
     card.append(h("div", { class: "familia-ninos" }, hijosDe(f).map((n) => h("span", { class: "nino-chip" }, h("span", { class: "avatar inicial " + salon(n.salon).color }, n.nombre[0]), h("span", {}, h("strong", {}, n.nombre), h("small", {}, salon(n.salon).nombre))))));
     for (const a of S.adultos.filter((x) => x.familia === f)) {
       const acciones = [];
-      if (a.estado === "ACTIVO" && !a.tarjeta && S.pool.length)
-        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { if (!x.tarjeta && S.pool.length) x.tarjeta = S.pool.shift(); })(); toast(`Tarjeta vinculada a ${nombreCorto(a)}`); } }, "Vincular tarjeta"));
+      if (!a.tarjeta && !a.solicitud && a.estado !== "REVOCADO")
+        acciones.push(h("button", { class: "mini", onclick: () => {
+          if (!confirm(`¿Pedir tarjeta para ${a.nombre}? ${precioTarjeta(a)}. PequePass la vincula y llega en el próximo lote semanal.`)) return;
+          conAdulto(a.id, (x) => { if (!x.solicitud) x.solicitud = Date.now(); })(); toast("Tarjeta pedida a PequePass"); } }, "Pedir tarjeta"));
+      if (a.envio)
+        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { x.envio = null; })(); toast(`Tarjeta entregada a ${nombreCorto(a)}`); } }, "Ya la entregué"));
       if (a.estado === "ACTIVO" && !a.titular)
         acciones.push(h("button", { class: "mini peligro", onclick: () => { conAdulto(a.id, (x) => { x.estado = "REVOCADO"; x.revocadoPor = "direccion"; })(); toast(`${a.nombre} revocado`); } }, "Revocar"));
       if (a.estado === "REVOCADO")
@@ -521,12 +559,19 @@ function vistaDireccion() {
       card.append(h("div", { class: "fila-evento" }, foto(a),
         h("div", { class: "txt" }, h("strong", {}, a.nombre),
           h("span", {}, `${a.parentesco}${a.titular ? " · titular" : ""} · ${a.placa ? a.vehiculo + " " + a.placa : a.vehiculo}`),
-          h("span", { class: "fila" }, chipEstado(a), a.tarjeta ? h("span", { class: "chip neutro" }, a.tarjeta) : h("span", { class: "chip neutro" }, "sin tarjeta"))),
+          h("span", { class: "fila" }, chipEstado(a), chipTarjeta(a))),
         h("div", { class: "lado" }, acciones)));
     }
     cont.append(card);
   }
   return cont;
+}
+const precioTarjeta = (a) => a.titular ? "Incluida en el plan" : `US$${PRECIO_TARJETA}`;
+function chipTarjeta(a) {
+  if (a.envio) return h("span", { class: "chip sol" }, `${a.tarjeta} · en camino`);
+  if (a.tarjeta) return h("span", { class: "chip neutro" }, a.tarjeta);
+  if (a.solicitud) return h("span", { class: "chip lila" }, "tarjeta pedida");
+  return h("span", { class: "chip neutro" }, "sin tarjeta");
 }
 function formularioAdulto() {
   const familias = [...new Set(S.ninos.map((n) => n.familia))];
@@ -538,28 +583,86 @@ function formularioAdulto() {
     h("label", {}, "Vehículo y placa", h("input", { name: "vehiculo", placeholder: "Ej. Sentra blanco AH258ST" })),
     h("label", {}, "Para los niños de", selFam),
     h("label", { class: "check-linea" }, h("input", { type: "checkbox", name: "ambos", checked: true }), "Los dos padres firmaron la autorización en mesa"),
-    h("p", { class: "nota" }, "La foto se toma con la cámara del teléfono el día del registro."),
+    h("label", { class: "check-linea" }, h("input", { type: "checkbox", name: "tarjeta", checked: true }), `Pedir tarjeta a PequePass (US$${PRECIO_TARJETA})`),
+    h("p", { class: "nota" }, "La foto se toma con la cámara del teléfono el día del registro. Sin tarjeta puede retirar con el QR de un padre."),
     h("button", { class: "grande" }, "Guardar"));
   f.addEventListener("submit", (e) => {
     e.preventDefault();
     const d = new FormData(f), fam = d.get("familia");
     const veh = (d.get("vehiculo") || "").trim();
     const m = veh.match(/([A-Z]{2}\d{3}[A-Z]{2})$/i);
-    const ambos = d.get("ambos") === "on";
+    const ambos = d.get("ambos") === "on", pideTarjeta = d.get("tarjeta") === "on";
     const nuevoId = "a" + Date.now();
     cambiar(() => { if (!adulto(nuevoId)) S.adultos.push({
       id: nuevoId, nombre: d.get("nombre").trim(), parentesco: d.get("parentesco").trim(), titular: false,
       familia: fam, ninos: hijosDe(fam).map((n) => n.id),
       vehiculo: m ? veh.slice(0, m.index).trim() || "Vehículo" : veh || "A pie", placa: m ? m[1].toUpperCase() : "",
-      tarjeta: null, estado: ambos ? "ACTIVO" : "PENDIENTE",
+      tarjeta: null, solicitud: pideTarjeta ? Date.now() : null, estado: ambos ? "ACTIVO" : "PENDIENTE",
       aprobaciones: ambos ? titulares(fam).map((t) => t.id) : [titulares(fam)[0].id],
       look: S.adultos.length,
     }); });
     formAbierto = false;
     pintar();
-    toast(ambos ? "Adulto autorizado. Ya puede vincular su tarjeta." : "Guardado. Falta la aprobación del otro padre.");
+    toast((ambos ? "Adulto autorizado." : "Guardado. Falta la aprobación del otro padre.") + (pideTarjeta ? " Tarjeta pedida a PequePass." : ""));
   });
   return f;
+}
+
+// ---------- PEQUEPASS (solo nuestro equipo) ----------
+function vistaPequePass() {
+  const cont = h("div", {});
+  cont.append(rolTitulo("Lo que ve el equipo PequePass", "Solo nosotros, no el colegio. Recibimos los pedidos de tarjetas, las codificamos y vinculamos, salen en el lote semanal y se cobran."));
+  const pedidos = S.adultos.filter((a) => a.solicitud && !a.tarjeta);
+  const enCamino = S.adultos.filter((a) => a.envio);
+  const cobros = S.cobros || [];
+  const total = cobros.reduce((t, c) => t + c.monto, 0);
+  cont.append(h("div", { class: "cifras" },
+    h("div", { "data-tono": "sol" }, h("b", {}, pedidos.length), "Pedidos por atender"),
+    h("div", { "data-tono": "cielo" }, h("b", {}, enCamino.length), "En el lote de esta semana"),
+    h("div", { "data-tono": "lila" }, h("b", {}, S.pool.length), "Tarjetas en inventario"),
+    h("div", { "data-tono": "ok" }, h("b", {}, `$${total}`), "Por cobrar este mes")));
+
+  cont.append(h("h3", { class: "subtitulo" }, "Pedidos · Kínder Los Girasoles"));
+  if (!pedidos.length) cont.append(h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Sin pedidos"), h("span", {}, "Cuando Dirección pida una tarjeta, aparece aquí.")));
+  if (pedidos.length && !S.pool.length) cont.append(h("p", { class: "consejo" }, "No quedan tarjetas en inventario: hay que pedir otro lote al proveedor."));
+  for (const a of pedidos) {
+    const listo = a.estado === "ACTIVO";
+    cont.append(h("div", { class: "fila-evento" }, foto(a),
+      h("div", { class: "txt" }, h("strong", {}, a.nombre),
+        h("span", {}, `${a.parentesco} · para ${a.ninos.map((n) => nombreCorto(nino(n))).join(" y ")} · pedido ${hace(a.solicitud)}`),
+        h("span", { class: "fila" }, h("span", { class: "chip " + (a.titular ? "ok" : "lila") }, precioTarjeta(a)), listo ? null : h("span", { class: "chip sol" }, "espera la firma de los padres"))),
+      h("div", { class: "lado" }, listo && S.pool.length
+        ? h("button", { class: "mini", onclick: () => vincularTarjeta(a.id) }, `Vincular ${S.pool[0]}`)
+        : null)));
+  }
+
+  if (enCamino.length) {
+    cont.append(h("h3", { class: "subtitulo" }, "En el lote de esta semana"));
+    for (const a of enCamino) cont.append(h("div", { class: "fila-evento" }, foto(a),
+      h("div", { class: "txt" }, h("strong", {}, a.nombre), h("span", {}, `${a.tarjeta} · vinculada, falta que Dirección la entregue`))));
+  }
+
+  cont.append(h("h3", { class: "subtitulo" }, "Por cobrar este mes"));
+  const tabla = h("div", { class: "tarjeta" });
+  for (const c of cobros) {
+    const a = adulto(c.adulto);
+    tabla.append(h("div", { class: "fila-evento" },
+      h("div", { class: "txt" }, h("strong", {}, `Tarjeta adicional ${c.tarjeta}`), h("span", {}, `${a ? a.nombre : "—"} · ${new Date(c.hora).toLocaleDateString("es-VE", { day: "numeric", month: "short" })}`)),
+      h("span", { class: "hora" }, `$${c.monto}`)));
+  }
+  tabla.append(h("div", { class: "fila-evento total" }, h("div", { class: "txt" }, h("strong", {}, "Total tarjetas")), h("strong", {}, `$${total}`)));
+  cont.append(tabla, h("p", { class: "nota" }, `Las tarjetas de los dos padres van incluidas en el plan. Cada tarjeta adicional (abuelos, niñeras, choferes) cuesta US$${PRECIO_TARJETA} y se factura con la mensualidad.`));
+  return cont;
+}
+function vincularTarjeta(id) {
+  const t = Date.now();
+  cambiar(() => {
+    const x = adulto(id);
+    if (!x || x.tarjeta || !S.pool.length) return;
+    x.tarjeta = S.pool.shift(); x.envio = "EN_CAMINO";
+    if (!x.titular) { S.cobros = S.cobros || []; S.cobros.push({ id: "c" + t, adulto: x.id, tarjeta: x.tarjeta, monto: PRECIO_TARJETA, hora: t }); }
+  });
+  toast("Tarjeta vinculada. Sale en el lote de esta semana.");
 }
 
 // ---------- MAESTRAS ----------
@@ -587,7 +690,7 @@ function vistaMaestras() {
     cont.append(h("div", { class: "tarjeta llamado" },
       h("div", { class: "llamado-nino" }, h("span", { class: "avatar inicial grande " + s.color }, n.nombre[0]), h("div", {}, h("strong", {}, n.nombre), h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)))),
       h("div", { class: "llamado-adulto" }, foto(a), h("div", {}, h("span", { class: "etq" }, "Lo vino a buscar"), h("strong", {}, a.nombre), h("span", {}, `${a.parentesco} · ${e.metodo}`))),
-      h("button", { class: "grande", onclick: () => { marcarEntregado(e.id); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}`); } }, "Entregado")));
+      h("button", { class: "grande", onclick: () => { marcarEntregado(e.id, `Maestra ${s.maestra}`); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}. Avisamos a ${titulares(n.familia).map(nombreCorto).join(" y ")}.`); } }, "Entregado")));
   }
 
   cont.append(h("h3", { class: "subtitulo" }, `Todavía en el salón (${quedan.length})`));
@@ -598,7 +701,8 @@ function vistaMaestras() {
     for (const e of entregados.slice().reverse()) {
       const a = adulto(e.adulto), n = nino(e.nino);
       cont.append(h("div", { class: "fila-evento hecho" }, foto(a),
-        h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, `con ${a.nombre} (${a.parentesco.toLowerCase()})`)),
+        h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, `con ${a.nombre} (${a.parentesco.toLowerCase()})`),
+          e.avisados ? h("span", { class: "avisado" }, `✓ Avisado a ${nombresAvisados(e)}`) : null),
         h("span", { class: "hora" }, hora(e.entregado))));
     }
   }
@@ -607,7 +711,7 @@ function vistaMaestras() {
 
 // ---------- Navegación y ciclo ----------
 let rol = location.hash.slice(1) || "porteria";
-const VISTAS = { porteria: vistaPorteria, padres: vistaPadres, direccion: vistaDireccion, maestras: vistaMaestras, tv: vistaTV };
+const VISTAS = { porteria: vistaPorteria, padres: vistaPadres, direccion: vistaDireccion, maestras: vistaMaestras, pequepass: vistaPequePass, tv: vistaTV };
 if (TV) rol = "tv";
 if (!VISTAS[rol]) rol = "porteria";
 function pintar() {
@@ -657,6 +761,7 @@ function vistaConectar() {
     return c;
   }
   const enlaceTel = `${ORIGEN}/d/${SALA}`, enlaceTv = `${ORIGEN}/tv/${SALA}`;
+  const corto = (u) => u.replace(/^https?:\/\//, "");
   c.append(
     h("div", { class: "codigo-sala" }, h("span", {}, "Código de la sala"), h("b", {}, SALA)),
     h("div", { class: "unir" },
@@ -665,7 +770,10 @@ function vistaConectar() {
         h("p", { class: "nota" }, "Luego elija su papel: Portería o Padres."))),
     h("div", { class: "unir" },
       h("div", { class: "unir-ico" }, h("span", {}, "TV")),
-      h("div", {}, h("strong", {}, "Televisor del salón"), h("p", { class: "nota" }, "En el navegador del TV escriba:"), h("code", { class: "grande-code" }, enlaceTv.replace(/^https?:\/\//, "")))),
+      h("div", {}, h("strong", {}, "Televisores"), h("p", { class: "nota" }, "En el navegador de cada TV escriba su dirección una sola vez y guárdela como página de inicio:"),
+        h("div", { class: "lista-tv" },
+          h("span", {}, "Entrada (todos los salones)"), h("code", {}, corto(enlaceTv)),
+          S.salones.map((x) => [h("span", {}, x.nombre), h("code", {}, corto(`${enlaceTv}/${x.id}`))])))),
     h("div", { class: "acciones" },
       h("button", { class: "secundario", onclick: () => { if (navigator.share) navigator.share({ title: "PequePass · demostración", text: `Únete a la sala ${SALA}`, url: enlaceTel }); else { navigator.clipboard.writeText(enlaceTel); toast("Enlace copiado"); } } }, "Compartir enlace"),
       h("button", { class: "secundario", onclick: () => { location.href = "/demo/"; } }, "Salir de la sala")));
@@ -675,9 +783,12 @@ function vistaConectar() {
 // ---------- Modo TV (pantalla del salón) ----------
 function vistaTV() {
   const cont = h("div", { class: "tv" });
-  const salones = TV === "TODOS" ? S.salones : S.salones.filter((x) => x.id === TV);
+  let salones = S.salones.filter((x) => x.id === TV);
+  if (!salones.length) salones = S.salones;
   cont.append(h("div", { class: "tv-cab" },
     h("div", { class: "marca" }, $(".logo").cloneNode(true), h("div", {}, h("strong", {}, "Salida de hoy"), h("small", {}, "Kínder Los Girasoles"))),
+    h("div", { class: "tv-sel" }, [{ id: "TODOS", nombre: "Todos" }, ...S.salones].map((x) =>
+      h("button", { class: (x.id === TV || (x.id === "TODOS" && salones.length > 1)) ? "activa" : "", onclick: () => { location.href = SALA ? `/tv/${SALA}/${x.id === "TODOS" ? "" : x.id}` : `/demo/?tv=${x.id}`; } }, x.nombre))),
     h("div", { class: "tv-der" }, h("span", { "data-conexion": "", class: "chip" }), h("span", { class: "reloj", id: "reloj" }, hora(Date.now())))));
   const grid = h("div", { class: "tv-grid", style: `--cols:${salones.length}` });
   for (const s of salones) {
@@ -709,6 +820,7 @@ function vistaTV() {
 // por eso el TV muestra "Activar sonido" al abrir.
 var vistos = null, audio = null, sonidoListo = false, cola = [], anunciando = false;
 function detectarAnuncios() {
+  detectarAvisos();
   const abiertos = S.eventos.filter((e) => e.estado === "ANUNCIADO");
   if (!vistos) { vistos = new Set(abiertos.map((e) => e.id)); return; }
   const nuevos = abiertos.filter((e) => !vistos.has(e.id));
@@ -726,6 +838,7 @@ function siguienteAnuncio() {
   const e = cola.shift();
   if (!e) { anunciando = false; return; }
   anunciando = true;
+  if (e.prueba) return anuncioPrueba();
   const a = adulto(e.adulto), n = nino(e.nino), s = salon(n.salon);
   const capa = h("div", { class: "anuncio " + s.color, onclick: () => cerrar() },
     h("span", { class: "anuncio-etq" }, "Vinieron a buscar a"),
@@ -738,6 +851,19 @@ function siguienteAnuncio() {
   campana();
   setTimeout(() => hablar(`Vinieron a buscar a ${n.nombre}, de ${s.nombre}.${a ? ` Llegó ${a.nombre}, ${a.parentesco.toLowerCase()}.` : ""}`), 900);
   setTimeout(cerrar, 7000);
+}
+function anuncioPrueba() {
+  const capa = h("div", { class: "anuncio coral" },
+    h("span", { class: "anuncio-etq" }, "Prueba de sonido"),
+    h("strong", {}, "🔔"),
+    h("span", { class: "anuncio-salon" }, "Así se anuncia cuando vienen a buscar a un niño"));
+  document.body.append(capa);
+  campana();
+  setTimeout(() => hablar("Prueba de sonido. Así se oirá cuando vengan a buscar a un alumno."), 900);
+  setTimeout(() => { capa.classList.add("sale"); setTimeout(() => { capa.remove(); siguienteAnuncio(); }, 450); }, 5000);
+}
+function esperandoAqui() {
+  return S.eventos.filter((e) => e.estado === "ANUNCIADO" && nino(e.nino) && (rol === "maestras" ? nino(e.nino).salon === salonVista : (!S.salones.some((x) => x.id === TV) || nino(e.nino).salon === TV)));
 }
 function activarSonido() {
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
@@ -770,5 +896,45 @@ function hablar(texto) {
 function barraSonido() {
   if (rol !== "tv" && rol !== "maestras") return null;
   if (!sonidoListo) return h("button", { class: "activar-sonido", autofocus: true, onclick: activarSonido }, "🔔  Activar sonido y voz");
-  return h("button", { class: "probar-sonido mini", onclick: () => { const e = { id: "prueba", adulto: "a1", nino: rol === "maestras" && salonVista === "KB" ? "n2" : "n1" }; cola.push(e); if (!anunciando) siguienteAnuncio(); } }, "Probar anuncio");
+  const esperando = esperandoAqui();
+  const poner = (lista) => { cola.push(...lista); if (!anunciando) siguienteAnuncio(); };
+  return h("div", { class: "probar-sonido" },
+    h("button", { class: "mini", onclick: () => poner([{ prueba: true }]) }, "Probar sonido"),
+    esperando.length ? h("button", { class: "mini", onclick: () => poner(esperando) }, `Repetir anuncios (${esperando.length})`) : null);
 }
+
+// ---------- Notificación en el teléfono de los padres ----------
+// En el producto real es una notificación push a los dos titulares. En la
+// demostración aparece como un aviso arriba de la pantalla con sonido.
+var avisosVistos = null;
+function detectarAvisos() {
+  const claves = S.eventos.map((e) => `${e.id}:${e.estado}`);
+  if (!avisosVistos) { avisosVistos = new Set(claves); return; }
+  for (const e of S.eventos) {
+    const k = `${e.id}:${e.estado}`;
+    if (avisosVistos.has(k)) continue;
+    avisosVistos.add(k);
+    if (rol !== "padres") continue;
+    const n = nino(e.nino), yo = adulto(YO);
+    if (!n || !yo || n.familia !== yo.familia) continue;
+    if (e.estado === "ANUNCIADO" && e.adulto === YO) continue;
+    const [tit, txt] = textoAviso(e);
+    notificar(tit, txt);
+  }
+}
+function notificar(titulo, texto) {
+  const n = h("div", { class: "notif", onclick: () => n.remove() },
+    h("div", { class: "notif-cab" }, $(".logo").cloneNode(true), h("span", {}, "PequePass · ahora")),
+    h("strong", {}, titulo), h("span", {}, texto));
+  let pila = $("#notifs");
+  if (!pila) { pila = h("div", { id: "notifs" }); document.body.append(pila); }
+  pila.append(n);
+  if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+  campana();
+  setTimeout(() => { n.classList.add("sale"); setTimeout(() => n.remove(), 400); }, 6000);
+}
+// Un toque en cualquier parte deja listo el sonido (los navegadores lo exigen).
+document.addEventListener("pointerdown", () => {
+  if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  if (audio && audio.state === "suspended") audio.resume();
+}, true);
