@@ -87,10 +87,9 @@ Lo que pides es que el nombre **no aparezca en ningún lado**, salvo en la panta
 - Las notificaciones a los padres llevan solo el nombre, sin apellido ni salón.
 - Los datos de la jornada se borran de los aparatos al terminar el día, y la bitácora vieja se conserva solo el tiempo que se acuerde con el colegio.
 
-### Mi recomendación
+### Decisión (18-dic-2026): B + C desde la Fase 1
 
-- **Fase 1: A + C.** Cubren el caso más probable, que es una filtración de la base de datos o de una copia, con poco costo, y no complican la salida del colegio.
-- **Fase 2: pasar a B** si un director lo pide o cuando haya más de unos 5 colegios. Si la Fase 1 se diseña con seudónimos desde el primer día, este paso es una mejora y no un rediseño.
+El fundador eligió la opción más segura. El diseño completo está en **`docs/fase1-cifrado.md`**. Además del cifrado, Dirección **firma** las autorizaciones y las tarjetas, así que un servidor hackeado tampoco puede autorizar a un desconocido.
 
 ---
 
@@ -108,7 +107,7 @@ Stack previsto: FastAPI, PostgreSQL, Railway, Jinja2/HTMX y Web NFC.
 - [ ] Protección CSRF en todos los formularios.
 
 **Datos**
-- [ ] Opción A del punto 3: seudónimos y nombres cifrados con una llave por colegio fuera de la base de datos.
+- [ ] Opción B + C del punto 3: cifrado de punta a punta, firmas de Dirección y mostrar lo mínimo (`docs/fase1-cifrado.md`).
 - [ ] Fotos de adultos en almacenamiento privado, servidas con enlaces firmados que vencen en minutos y nunca públicos.
 - [ ] Base de datos sin acceso desde internet (red privada de Railway).
 - [ ] Copias de seguridad diarias **cifradas** y una prueba de restauración cada mes.

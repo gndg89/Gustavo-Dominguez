@@ -545,7 +545,7 @@ function vistaDireccion() {
   // Agregar adulto
   cont.append(h("button", { class: "grande", onclick: () => { formAbierto = !formAbierto; pintar(); } }, formAbierto ? "Cerrar formulario" : "+ Agregar adulto autorizado"));
   if (formAbierto) cont.append(formularioAdulto());
-  cont.append(h("p", { class: "consejo" }, "Las tarjetas las codifica y vincula PequePass: el colegio no puede crear tarjetas. Dirección las pide aquí, llegan en el lote de la semana y las entrega al adulto."));
+  cont.append(h("p", { class: "consejo" }, "Las tarjetas las graba PequePass para el código de cada persona (P-…), sin ver su nombre. Llegan en el lote de la semana y Dirección las activa al entregarlas: sin esa activación, la tarjeta no abre la puerta."));
 
   // Por familia
   cont.append(h("h3", { class: "subtitulo" }, "Niños y quién puede buscarlos"));
@@ -560,7 +560,7 @@ function vistaDireccion() {
           if (!confirm(`¿Pedir tarjeta para ${a.nombre}? ${precioTarjeta(a)}. PequePass la vincula y llega en el próximo lote semanal.`)) return;
           conAdulto(a.id, (x) => { if (!x.solicitud) x.solicitud = Date.now(); })(); toast("Tarjeta pedida a PequePass"); } }, "Pedir tarjeta"));
       if (a.envio)
-        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { x.envio = null; })(); toast(`Tarjeta entregada a ${nombreCorto(a)}`); } }, "Ya la entregué"));
+        acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { x.envio = null; })(); toast(`Tarjeta activada y firmada por Dirección. ${nombreCorto(a)} ya puede usarla.`); } }, "Entregar y activar"));
       if (a.estado === "ACTIVO" && !a.titular)
         acciones.push(h("button", { class: "mini peligro", onclick: () => { conAdulto(a.id, (x) => { x.estado = "REVOCADO"; x.revocadoPor = "direccion"; })(); toast(`${a.nombre} revocado`); } }, "Revocar"));
       if (a.estado === "REVOCADO")
@@ -577,9 +577,9 @@ function vistaDireccion() {
 }
 const precioTarjeta = (a) => a.titular ? "Incluida en el plan" : `US$${PRECIO_TARJETA}`;
 function chipTarjeta(a) {
-  if (a.envio) return h("span", { class: "chip sol" }, `${a.tarjeta} · en camino`);
+  if (a.envio) return h("span", { class: "chip sol" }, `${a.tarjeta} · en camino (${codigoPersona(a)})`);
   if (a.tarjeta) return h("span", { class: "chip neutro" }, a.tarjeta);
-  if (a.solicitud) return h("span", { class: "chip lila" }, "tarjeta pedida");
+  if (a.solicitud) return h("span", { class: "chip lila" }, `tarjeta pedida · ${codigoPersona(a)}`);
   return h("span", { class: "chip neutro" }, "sin tarjeta");
 }
 function formularioAdulto() {
@@ -618,9 +618,18 @@ function formularioAdulto() {
 }
 
 // ---------- PEQUEPASS (solo nuestro equipo) ----------
+// PequePass nunca ve nombres: en la plataforma real están cifrados en los aparatos
+// del colegio. Aquí solo aparece el código de cada persona.
+function codigoPersona(a) {
+  const letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let x = 0; for (const c of a.id + "pq") x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  let r = ""; for (let i = 0; i < 4; i++) { r += letras[x % letras.length]; x = Math.floor(x / letras.length) + 7919 * (i + 1); }
+  return "P-" + r;
+}
+const avatarCerrado = () => h("span", { class: "avatar cifrado", title: "Datos cifrados" }, "🔒");
 function vistaPequePass() {
   const cont = h("div", {});
-  cont.append(rolTitulo("Lo que ve el equipo PequePass", "Solo nosotros, no el colegio. Recibimos los pedidos de tarjetas, las codificamos y vinculamos, salen en el lote semanal y se cobran."));
+  cont.append(rolTitulo("Lo que ve el equipo PequePass", "Solo nosotros. Recibimos los pedidos de tarjetas, las grabamos, salen en el lote semanal y se cobran. No vemos nombres ni fotos: están cifrados y solo el colegio puede leerlos."));
   const pedidos = S.adultos.filter((a) => a.solicitud && !a.tarjeta);
   const enCamino = S.adultos.filter((a) => a.envio);
   const cobros = S.cobros || [];
@@ -636,19 +645,19 @@ function vistaPequePass() {
   if (pedidos.length && !S.pool.length) cont.append(h("p", { class: "consejo" }, "No quedan tarjetas en inventario: hay que pedir otro lote al proveedor."));
   for (const a of pedidos) {
     const listo = a.estado === "ACTIVO";
-    cont.append(h("div", { class: "fila-evento" }, foto(a),
-      h("div", { class: "txt" }, h("strong", {}, a.nombre),
-        h("span", {}, `${a.parentesco} · para ${a.ninos.map((n) => nombreCorto(nino(n))).join(" y ")} · pedido ${hace(a.solicitud)}`),
+    cont.append(h("div", { class: "fila-evento" }, avatarCerrado(),
+      h("div", { class: "txt" }, h("strong", {}, codigoPersona(a)),
+        h("span", {}, `Nombre cifrado · pedido ${hace(a.solicitud)}`),
         h("span", { class: "fila" }, h("span", { class: "chip " + (a.titular ? "ok" : "lila") }, precioTarjeta(a)), listo ? null : h("span", { class: "chip sol" }, "espera la firma de los padres"))),
       h("div", { class: "lado" }, listo && S.pool.length
-        ? h("button", { class: "mini", onclick: () => vincularTarjeta(a.id) }, `Vincular ${S.pool[0]}`)
+        ? h("button", { class: "mini", onclick: () => vincularTarjeta(a.id) }, `Grabar ${S.pool[0]}`)
         : null)));
   }
 
   if (enCamino.length) {
     cont.append(h("h3", { class: "subtitulo" }, "En el lote de esta semana"));
-    for (const a of enCamino) cont.append(h("div", { class: "fila-evento" }, foto(a),
-      h("div", { class: "txt" }, h("strong", {}, a.nombre), h("span", {}, `${a.tarjeta} · vinculada, falta que Dirección la entregue`))));
+    for (const a of enCamino) cont.append(h("div", { class: "fila-evento" }, avatarCerrado(),
+      h("div", { class: "txt" }, h("strong", {}, `${a.tarjeta} → ${codigoPersona(a)}`), h("span", {}, "Grabada. Funciona cuando Dirección la active al entregarla."))));
   }
 
   cont.append(h("h3", { class: "subtitulo" }, "Por cobrar este mes"));
@@ -656,7 +665,7 @@ function vistaPequePass() {
   for (const c of cobros) {
     const a = adulto(c.adulto);
     tabla.append(h("div", { class: "fila-evento" },
-      h("div", { class: "txt" }, h("strong", {}, `Tarjeta adicional ${c.tarjeta}`), h("span", {}, `${a ? a.nombre : "—"} · ${new Date(c.hora).toLocaleDateString("es-VE", { day: "numeric", month: "short" })}`)),
+      h("div", { class: "txt" }, h("strong", {}, `Tarjeta adicional ${c.tarjeta}`), h("span", {}, `${a ? codigoPersona(a) : "—"} · ${new Date(c.hora).toLocaleDateString("es-VE", { day: "numeric", month: "short" })}`)),
       h("span", { class: "hora" }, `$${c.monto}`)));
   }
   tabla.append(h("div", { class: "fila-evento total" }, h("div", { class: "txt" }, h("strong", {}, "Total tarjetas")), h("strong", {}, `$${total}`)));
@@ -671,7 +680,7 @@ function vincularTarjeta(id) {
     x.tarjeta = S.pool.shift(); x.envio = "EN_CAMINO";
     if (!x.titular) { S.cobros = S.cobros || []; S.cobros.push({ id: "c" + t, adulto: x.id, tarjeta: x.tarjeta, monto: PRECIO_TARJETA, hora: t }); }
   });
-  toast("Tarjeta vinculada. Sale en el lote de esta semana.");
+  toast("Tarjeta grabada. Sale en el lote de esta semana.");
 }
 
 // ---------- MAESTRAS ----------

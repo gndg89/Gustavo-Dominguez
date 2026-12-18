@@ -370,3 +370,5 @@ body.modo-tv main { max-width: none; padding: 3vh 3vw; }
 .tv-sel button { margin: 0; padding: .8vh 1.4vw; font-size: 1.9vh; border-radius: 999px; background: var(--arena); color: var(--suave); box-shadow: none; }
 .tv-sel button.activa { background: var(--tinta); color: #fff; }
 .tv-sel button:focus { outline: 3px solid var(--sol); outline-offset: 2px; }
+
+.avatar.cifrado { display: grid; place-items: center; background: var(--arena); font-size: 20px; }

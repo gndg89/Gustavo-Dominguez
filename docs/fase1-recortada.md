@@ -4,6 +4,12 @@ Responde a la condición de la junta v2.0 (`founder/board.md`): **un solo recorr
 
 > Es el paso 1 de tu flujo: estructura, esquema inicial y contratos. No hay código todavía. Si apruebas este diseño, el siguiente paso es implementarlo con tests.
 
+> **Actualización (18-dic-2026): la Fase 1 lleva cifrado de punta a punta y "mostrar lo mínimo".** El diseño está en `docs/fase1-cifrado.md` y **manda sobre este documento** donde no coincidan. En resumen:
+> - Los nombres, las fotos y los datos de las familias se cifran en los aparatos del colegio; el servidor solo guarda códigos.
+> - Las autorizaciones y las tarjetas las firma Dirección.
+> - Los padres entran con la llave de su teléfono, sin contraseña.
+> - El TV muestra solo "Sofía P." durante el anuncio.
+
 ## 1. El recorrido (lo único que tiene que salir perfecto)
 
 1. El adulto llega a la reja. La portera acerca la tarjeta al teléfono Android de portería.
@@ -24,7 +30,8 @@ Responde a la condición de la junta v2.0 (`founder/board.md`): **un solo recorr
 | Retiro manual de contingencia registrado | **Entra** | Plan B mínimo; no requiere app para padres |
 | Aviso al salón (TV) con heartbeat | **Entra, simplificado** | Una sola vista `/pantalla`: sirve en el TV **o** en el teléfono de la maestra. Elimina `/maestra` como pieza aparte |
 | Lista imprimible de emergencia | **Entra como página HTML para imprimir** | El navegador la guarda en PDF; sin `weasyprint` (una dependencia menos) |
-| Pool de tarjetas pre-codificadas + vinculación por el colegio | **Entra** | Es lo que más reduce tus horas por colegio (meta 1.5 h) |
+| Pool de tarjetas pre-codificadas + vinculación por el colegio | **Entra, cambiada** | PequePass graba la tarjeta para el código de la persona (`P-91XQ`) y la cobra; **Dirección la activa y la firma** al entregarla (`fase1-cifrado.md` §8) |
+| Cifrado de punta a punta + mostrar lo mínimo | **Entra** (decisión del fundador) | Ni PequePass ni un servidor hackeado pueden leer los nombres ni autorizar a un desconocido (`fase1-cifrado.md`) |
 | `BACKUP_SUPER_ADMIN` | **Entra** | Es solo un rol; cuesta casi nada y responde a "depende de una persona" |
 | Bitácora append-only + `validation_ms` + tablero del piloto | **Entra, mínimo** | Sin medición no hay piloto que cobrar |
 | Doble aprobación de terceros | **Entra "en mesa"** | Se registra la aprobación de **ambos** titulares en la jornada de registro (presencial o firma) y el sistema la exige; sin portal de padres todavía. La revocación la hace Dirección en 1 clic cuando cualquiera de los padres lo pide |
@@ -69,8 +76,11 @@ pequepass/
 │   │   ├── realtime.py           # hub de WebSockets por school_id (portería y pantallas)
 │   │   └── scorecard.py          # métricas del piloto
 │   ├── routers/                  # uno por área (ver §5)
-│   ├── templates/                # Jinja2 + HTMX
+│   ├── templates/                # Jinja2 + HTMX SOLO para el login del personal y el panel PequePass (sin datos personales)
 │   └── static/
+│       ├── cripto/               # llaves, cifrado, firmas, emparejamiento por QR y recuperación (WebCrypto)
+│       ├── direccion/            # panel de Dirección armado en el navegador: descifra, cifra y firma
+│       ├── pantalla/             # TV y maestra: descifra los anuncios de su salón, no guarda nada
 │       ├── gate/                 # gate.js (Web NFC + cámara QR + IndexedDB + cola), sw.js (service worker)
 │       ├── padres/               # qr.js (TOTP en el navegador), sw.js: el QR funciona sin datos
 │       └── vendor/               # htmx, tailwind (copia local: la portería debe cargar sin internet)
@@ -96,6 +106,13 @@ TOTP necesita que quien verifica conozca el secreto. Si la portería guardara lo
 - El reloj del celular del padre debe estar en hora automática; la pantalla del QR muestra un aviso si detecta un desfase mayor a 60 s respecto a la última hora del servidor que vio.
 
 ## 4. Esquema inicial (`0001_inicial`)
+
+> **Cambiado por `fase1-cifrado.md` §5:**
+> - `student` y `authorized_person` guardan códigos y texto cifrado en vez de nombres, cédulas, placas y fotos.
+> - `display_device` pasa a ser `device`, para todos los aparatos con llaves.
+> - `parent_login` desaparece.
+> - Se agregan `family`, `wrapped_key`, `pending_announcement` y `push_subscription`.
+> - Las autorizaciones y las tarjetas llevan firma.
 
 Convenciones: PK `uuid`; `created_at timestamptz default now()`; **toda tabla operativa tiene `school_id` NOT NULL, FK e índice**; dinero en `NUMERIC(12,2)`; enums como `VARCHAR` + `CHECK` (portables a SQLite en desarrollo).
 
@@ -195,6 +212,8 @@ Fuera de la Fase 1: autorregistro de padres, `card_request`, `dynamic_qr_token`,
 
 ## 5. Contratos de endpoints
 
+> Con el cifrado (`fase1-cifrado.md`), toda respuesta que hable de personas lleva **códigos y texto cifrado**, nunca nombres. Las rutas de Dirección reciben datos ya cifrados y firmados. La importación CSV, la lista de emergencia y la exportación se hacen en el aparato de Dirección.
+
 Autenticación: cookie HttpOnly con JWT (`actor_type`, `actor_id`, `role`, `school_id`). Toda ruta con `{school}` valida que el actor pertenezca a esa escuela o sea plataforma; si no, **404** (no revela existencia). Las fotos se sirven solo por URL firmada de ≤ 15 min.
 
 **Plataforma** (`SUPER_ADMIN`, `BACKUP_SUPER_ADMIN`)
@@ -284,6 +303,7 @@ Lo que pytest **no** prueba y se valida a mano en el teléfono real: lectura y e
 - **Doble aprobación en mesa:** Dirección registra la aprobación de ambos titulares con evidencia; el sistema exige dos titulares distintos. Sin portal de aprobación hasta la Fase 2.
 - **Una sola portería por colegio** en la Fase 1.
 - **Lista de emergencia como página HTML para imprimir.**
+- **Cifrado de punta a punta + mostrar lo mínimo** (opción B + C de `docs/seguridad.md`), con el diseño de `docs/fase1-cifrado.md`.
 - **El QR TOTP de padres vuelve a la Fase 1**, con un acceso mínimo de titulares (activar y ver el QR) y la clave del día para que funcione sin internet.
 
 Lo que la junta pide en paralelo y ningún código reemplaza: ver 3 salidas reales antes de implementar. Lo que veas en la reja puede cambiar el recorrido.
