@@ -50,7 +50,7 @@ const LOOKS = [
   { bg: "#FDE6EE", piel: "#F3CDB0", pelo: "#A0522D", ropa: "#F49AB2", largo: true },
 ];
 function retrato(look) {
-  const L = LOOKS[look % LOOKS.length];
+  const L = LOOKS[(Math.abs(parseInt(look, 10)) || 0) % LOOKS.length];
   const pelo = L.largo
     ? `<path d="M30 52c0-22 12-32 30-32s30 10 30 32v34H78V56c-4 4-10 6-18 6s-14-2-18-6v30H30z" fill="${L.pelo}"/>`
     : `<path d="M34 50c0-18 11-28 26-28s26 10 26 28c-6-6-14-9-26-9s-20 3-26 9z" fill="${L.pelo}"/>`;
@@ -135,7 +135,7 @@ async function enviar(fn, intento) {
   try {
     const r = await fetch(`/api/salas/${SALA}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ inst, base: version, state: S }) });
     const d = await r.json();
-    if (r.status === 409 && intento < 4) { inst = d.inst; S = d.state || semilla(); version = d.version; fn(); detectarAnuncios(); pintar(); return enviar(fn, intento + 1); }
+    if (r.status === 409 && intento < 4) { inst = d.inst; S = estadoValido(d.state) ? d.state : semilla(); version = d.version; fn(); detectarAnuncios(); pintar(); return enviar(fn, intento + 1); }
     if (r.ok) { inst = d.inst; version = Math.max(version, d.version); tuveDatos = true; sembrando = false; marcarConectado(); }
   } catch { conexion = "caida"; pintarConexion(); toast("Sin conexión con la sala; reintentando…"); }
 }
@@ -144,9 +144,16 @@ function recibir(d) {
   if (d.inst !== inst) { inst = d.inst; version = 0; } // sala nueva o servidor reiniciado
   if (!d.state) { if (!sembrando) { sembrando = true; cambiar(() => { if (!tuveDatos) S = semilla(); }); } return; } // sala vacía: la llena este aparato
   if (d.version <= version) return;
+  if (!estadoValido(d.state)) return; // datos de sala con forma inesperada: se ignoran
   version = d.version; S = d.state; tuveDatos = true; sembrando = false;
   detectarAnuncios();
   repintarSeguro();
+}
+function estadoValido(x) {
+  const listas = ["salones", "ninos", "adultos", "eventos", "pool"];
+  return x && typeof x === "object" && listas.every((k) => Array.isArray(x[k])) &&
+    x.salones.every((o) => o && typeof o.id === "string") && x.adultos.every((o) => o && typeof o.id === "string" && typeof o.nombre === "string") &&
+    x.ninos.every((o) => o && typeof o.id === "string" && typeof o.nombre === "string");
 }
 function marcarConectado() { if (conexion !== "ok") { conexion = "ok"; pintarConexion(); } }
 function conectarSala() {
@@ -180,6 +187,8 @@ const hijosDe = (fam) => S.ninos.filter((n) => n.familia === fam);
 const eventoAbierto = (ninoId) => S.eventos.find((e) => e.nino === ninoId && e.estado === "ANUNCIADO");
 const entregaHoy = (ninoId) => S.eventos.filter((e) => e.nino === ninoId && e.estado === "ENTREGADO").at(-1);
 const nombreCorto = (a) => a.nombre.split(" ")[0];
+// Pantallas a la vista de otros (TV, anuncio en voz): solo nombre e inicial del apellido.
+const nombrePublico = (n) => { const [nom, ap] = n.nombre.split(" "); return ap ? `${nom} ${ap[0]}.` : nom; };
 
 // ---------- QR rotativo (TOTP de 30 s, como en el diseño de la Fase 1) ----------
 const SECRETO_DEMO = new TextEncoder().encode("pequepass-demo-maria-fernanda");
@@ -746,7 +755,7 @@ pintar();
 // ---------- Conectar aparatos ----------
 function nuevoCodigo() {
   const letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin O/0 ni I/1
-  return Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => letras[b % letras.length]).join("");
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => letras[b % letras.length]).join("");
 }
 function pintarConexion() {
   const [txt, cls] = { local: ["Solo este aparato", "neutro"], conectando: [`Sala ${SALA} · conectando`, "sol"], ok: [`Sala ${SALA} · en vivo`, "ok"], caida: [`Sala ${SALA} · sin conexión`, "alerta"] }[conexion];
@@ -801,7 +810,7 @@ function vistaTV() {
       const a = adulto(e.adulto), n = nino(e.nino);
       col.append(h("div", { class: "tv-llamado" },
         h("span", { class: "avatar inicial " + s.color }, n.nombre[0]),
-        h("div", { class: "tv-txt" }, h("strong", {}, n.nombre),
+        h("div", { class: "tv-txt" }, h("strong", {}, nombrePublico(n)),
           h("div", { class: "tv-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`))),
         h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora))));
     }
@@ -842,14 +851,14 @@ function siguienteAnuncio() {
   const a = adulto(e.adulto), n = nino(e.nino), s = salon(n.salon);
   const capa = h("div", { class: "anuncio " + s.color, onclick: () => cerrar() },
     h("span", { class: "anuncio-etq" }, "Vinieron a buscar a"),
-    h("strong", {}, n.nombre),
+    h("strong", {}, nombrePublico(n)),
     h("span", { class: "anuncio-salon" }, s.nombre),
     a ? h("div", { class: "anuncio-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`)) : null);
   document.body.append(capa);
   let cerrado = false;
   const cerrar = () => { if (cerrado) return; cerrado = true; capa.classList.add("sale"); setTimeout(() => { capa.remove(); siguienteAnuncio(); }, 450); };
   campana();
-  setTimeout(() => hablar(`Vinieron a buscar a ${n.nombre}, de ${s.nombre}.${a ? ` Llegó ${a.nombre}, ${a.parentesco.toLowerCase()}.` : ""}`), 900);
+  setTimeout(() => hablar(`Vinieron a buscar a ${nombreCorto(n)}, de ${s.nombre}.${a ? ` Llegó ${a.nombre}, ${a.parentesco.toLowerCase()}.` : ""}`), 900);
   setTimeout(cerrar, 7000);
 }
 function anuncioPrueba() {
