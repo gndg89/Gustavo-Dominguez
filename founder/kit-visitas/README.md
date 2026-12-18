@@ -10,6 +10,7 @@ La junta (`founder/board.md`) fue clara: **la Fase 1 se destraba con un director
 | `2-guion-director.md` | Conversación de 15 minutos con un director, demostración incluida | Hasta 10 directores |
 | `3-frase.md` | La frase de una línea, sin "y", y cómo probarla | En cada conversación |
 | `4-carta-intencion.md` | Borrador de carta de intención para el piloto | Cuando un director dice que sí |
+| `carta-intencion-piloto.docx` | La misma carta en Word, lista para imprimir y firmar (2 páginas) | Lleva 2 copias a cada visita |
 | `5-demo-en-visita.md` | Cómo armar la demostración con 2 teléfonos y un TV o tablet | La noche antes de cada visita |
 | `6-registro.md` | Dónde anotar cada salida y cada director (incluida la prueba de precio A/B) | El mismo día de cada visita |
 
