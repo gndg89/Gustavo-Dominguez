@@ -8,7 +8,7 @@ Basado en `pricing.md`, `offer.md` y `cfo.md`. Los precios no han sido probados 
 | --- | --- | --- | --- |
 | **Suscripción** | El colegio | $1.50 por alumno al mes (probar $2.00), mínimo $75 al mes por sede | Soporte, servidores, seguridad |
 | **Activación** | El colegio, en 3 cuotas después del piloto | $5 por alumno, una vez | 2 tarjetas por familia (titulares) |
-| **Tarjetas adicionales** (abuelos, niñeras, choferes) y de reposición | Los padres, por medio del colegio | $8 cada una | La tarjeta ($1.20–$2.50) |
+| **Tarjetas o llaveros adicionales** (abuelos, niñeras, choferes) y de reposición | Los padres, por medio del colegio | $8 cada uno; el llavero cuesta lo mismo que la tarjeta | La tarjeta o el llavero ($1.20–$2.50) |
 | Teléfono de portería | El colegio | Al costo (~$110) | El mismo: no deja ganancia |
 
 ## Supuestos para 100 alumnos
@@ -55,4 +55,4 @@ A $2.00 cada fila sube alrededor de un 32%. Pasando de unos 1,000 alumnos convie
 - **Kínderes chicos:** con 40 alumnos se cobra el mínimo de $75, y aun así el margen es delgado (ver `cfo.md`).
 - **Costos sin dato:** comisiones de cobro (Zelle, transferencias), transporte a los kínderes, reposición de teléfonos y la auditoría externa de seguridad (hay que cotizarla).
 - **Impuestos:** los precios no incluyen IVA. Un contador tiene que revisar la facturación (SENIAT) antes de cobrar. Esto no es asesoría fiscal.
-- **Tarjetas anticlonación (NTAG 424 DNA):** si se usan, la tarjeta cuesta más (ver `docs/seguridad.md`). Habría que subir el precio de la tarjeta adicional o la activación.
+- **Tarjetas anticlonación (NTAG 424 DNA):** en tienda cuestan más ($2.50–$3), pero en China salen a $0.16–$0.30 y, puestas en Caracas, cerca de $0.50 (estimado). Comprando en China, el costo bajaría del $1.85 supuesto aquí y la ganancia del año 1 subiría unos $250 por cada 100 alumnos. Ver `founder/tarjetas-nfc-costos.md`.

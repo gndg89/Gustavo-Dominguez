@@ -19,7 +19,7 @@ se deja constancia de la intención de realizar un piloto de retiro seguro de al
 **1. El piloto**
 - Duración: **6 semanas de clase**, desde el [fecha de inicio] hasta el [fecha de fin].
 - Alumnos: [N] alumnos, en [N] salones, con una portería.
-- Durante el piloto, el Colegio **no paga software** y los padres **no pagan nada**. El Colegio paga las tarjetas al costo (US$[2.50] cada una). Ese monto se descuenta de la activación si el Colegio continúa.
+- Durante el piloto, el Colegio **no paga software** y los padres **no pagan nada**. El Colegio paga las tarjetas o llaveros al costo (US$[2.50] cada uno). Ese monto se descuenta de la activación si el Colegio continúa.
 
 **2. Lo que hace PequePass**
 - Hace la jornada de registro de las familias, con foto, en las fechas que acuerde con el Colegio.
@@ -44,7 +44,7 @@ PequePass retira todo sin costo ni penalidad para el Colegio, entrega la bitáco
 **6. Si se cumplen y el Colegio decide continuar** (precio de Kínder Fundador)
 - Mensualidad: **US$[1.50 / 2.00] por alumno al mes**, con un mínimo de US$75 al mes, **congelada por 12 meses**.
 - Activación: US$5 por alumno más el teléfono de portería al costo, en **3 cuotas** a partir del primer mes de servicio.
-- Tarjetas adicionales o de reposición: US$8, que pagan los padres.
+- Tarjetas o llaveros adicionales, o de reposición: US$8 cada uno, que pagan los padres.
 - Los precios no incluyen impuestos.
 - La decisión de continuar es del Colegio, al terminar el piloto.
 

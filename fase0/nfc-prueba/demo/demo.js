@@ -191,9 +191,10 @@ const nombreCorto = (a) => a.nombre.split(" ")[0];
 const nombrePublico = (n) => { const [nom, ap] = n.nombre.split(" "); return ap ? `${nom} ${ap[0]}.` : nom; };
 
 // ---------- QR rotativo (TOTP de 30 s, como en el diseño de la Fase 1) ----------
-const SECRETO_DEMO = new TextEncoder().encode("pequepass-demo-maria-fernanda");
-async function codigoTotp(paso) {
-  const key = await crypto.subtle.importKey("raw", SECRETO_DEMO, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+// Cada titular tiene su propio secreto (en la demo, derivado de su id).
+async function codigoTotp(paso, personaId) {
+  const secreto = new TextEncoder().encode("pequepass-demo-" + personaId);
+  const key = await crypto.subtle.importKey("raw", secreto, { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
   const buf = new ArrayBuffer(8); new DataView(buf).setUint32(4, paso);
   const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, buf));
   const o = mac[19] & 15;
@@ -201,12 +202,20 @@ async function codigoTotp(paso) {
   return String(n).padStart(6, "0");
 }
 const pasoActual = () => Math.floor(Date.now() / 30000);
-async function qrVigente() { return `pq1.${YO}.${await codigoTotp(pasoActual())}`; }
+async function qrVigente() { return `pq1.${YO}.${await codigoTotp(pasoActual(), YO)}`; }
+const usados = new Set(); // un código vale una sola vez en esta portería
 async function verificarQr(texto) {
-  const [pre, id, cod] = texto.split(".");
-  if (pre !== "pq1") return null;
-  for (const d of [0, -1, 1]) if (await codigoTotp(pasoActual() + d) === cod) return id;
+  const [pre, id, cod] = String(texto).split(".");
+  if (pre !== "pq1" || !adulto(id)) return null;
+  for (const d of [0, -1, 1]) if (await codigoTotp(pasoActual() + d, id) === cod) return id;
   return null;
+}
+// Código escrito a mano (6 dígitos): se prueba contra el código vigente de cada titular.
+async function verificarCodigo(cod) {
+  const encontrados = [];
+  for (const a of S.adultos.filter((x) => x.titular))
+    for (const d of [0, -1, 1]) if (await codigoTotp(pasoActual() + d, a.id) === cod) { encontrados.push(a.id); break; }
+  return encontrados;
 }
 function svgQr(texto) {
   const q = qrcode(0, "M"); q.addData(texto); q.make();
@@ -301,7 +310,21 @@ let G = null; // lectura en pantalla: { adultoId, resultado, metodo, sel: Set }
 async function simularLectura(tipo, id) {
   if (tipo === "desconocida") { G = { resultado: "DESCONOCIDA", metodo: "Tarjeta" }; return pintar(); }
   let adultoId = id, metodo = "Tarjeta";
-  if (tipo === "qr") { metodo = "QR del padre"; adultoId = await verificarQr(id || await qrVigente()); }
+  if (tipo === "qr") {
+    metodo = "QR del padre";
+    const texto = id || await qrVigente();
+    adultoId = await verificarQr(texto);
+    if (adultoId && id) { const k = texto.split(".").slice(1).join("."); if (usados.has(k)) { G = { resultado: "QR_USADO", metodo }; return pintar(); } usados.add(k); }
+  }
+  if (tipo === "codigo") {
+    metodo = "Código del padre";
+    const cod = String(id || "").replace(/\D/g, "");
+    if (cod.length !== 6) { G = { resultado: "QR_INVALIDO", metodo }; return pintar(); }
+    const ids = await verificarCodigo(cod);
+    if (ids.length > 1) { G = { resultado: "QR_AMBIGUO", metodo }; return pintar(); }
+    adultoId = ids[0] || null;
+    if (adultoId) { const k = adultoId + "." + cod; if (usados.has(k)) { G = { resultado: "QR_USADO", metodo }; return pintar(); } usados.add(k); }
+  }
   const a = adultoId && adulto(adultoId);
   if (!a) { G = { resultado: "QR_INVALIDO", metodo }; return pintar(); }
   const resultado = a.estado === "ACTIVO" ? "VERDE" : a.estado;
@@ -333,6 +356,17 @@ function marcarEntregado(eventoId, por) {
 }
 const nombresAvisados = (e) => (e.avisados || []).map((id) => adulto(id)).filter(Boolean).map(nombreCorto).join(" y ");
 const conAdulto = (id, fn) => () => cambiar(() => { const x = adulto(id); if (x) fn(x); });
+const botonesVolver = () => h("div", { class: "acciones" },
+  h("button", { class: "secundario", onclick: () => { G = null; pintar(); } }, "Siguiente carro"),
+  h("button", { class: "secundario", onclick: escanearQr }, "Escanear QR"));
+function formularioCodigo() {
+  const entrada = h("input", { name: "codigo", inputmode: "numeric", autocomplete: "off", maxlength: "7", placeholder: "123 456", "aria-label": "Código de 6 dígitos" });
+  const f = h("form", { class: "codigo-manual" },
+    h("label", {}, "¿La cámara no lee el QR? Escriba el código que aparece debajo"),
+    h("div", { class: "codigo-fila" }, entrada, h("button", {}, "Verificar")));
+  f.addEventListener("submit", (e) => { e.preventDefault(); entrada.blur(); simularLectura("codigo", entrada.value); });
+  return f;
+}
 function vistaPorteria() {
   const cont = h("div", {});
   cont.append(rolTitulo("Lo que ve la portera", "Acerca la tarjeta al teléfono y en un segundo ve la cara del adulto, su carro y a quién puede llevarse."));
@@ -344,13 +378,20 @@ function vistaPorteria() {
       h("div", { class: "ondas" }, h("span"), h("span"), h("span")),
       h("strong", {}, "Acerque la tarjeta"),
       h("p", {}, "¿Olvidó la tarjeta? Escanee el QR de su teléfono"),
-      h("button", { class: "boton-qr", onclick: escanearQr }, h("span", { class: "ico-cam" }), "Escanear QR con la cámara")));
+      h("button", { class: "boton-qr", onclick: escanearQr }, h("span", { class: "ico-cam" }), "Escanear QR con la cámara"),
+      formularioCodigo()));
   } else if (G.resultado === "QR_INVALIDO") {
-    cont.append(h("div", { class: "banner rojo" }, "QR vencido o no válido"),
-      h("p", { class: "consejo" }, "Pídale al padre que abra de nuevo su pase: el código cambia cada 30 segundos."));
+    cont.append(h("div", { class: "banner rojo" }, "Código vencido o no válido"),
+      h("p", { class: "consejo" }, "Pídale al padre que abra de nuevo su pase: el código cambia cada 30 segundos."), botonesVolver());
+  } else if (G.resultado === "QR_USADO") {
+    cont.append(h("div", { class: "banner rojo" }, "Este código ya se usó"),
+      h("p", { class: "consejo" }, "Puede ser una captura de pantalla reenviada. Pídale al padre el código nuevo de su teléfono o avise a Dirección."), botonesVolver());
+  } else if (G.resultado === "QR_AMBIGUO") {
+    cont.append(h("div", { class: "banner rojo" }, "Código repetido entre dos padres"),
+      h("p", { class: "consejo" }, "Pasa muy rara vez. Espere al código siguiente (30 segundos) o escanee el QR con la cámara."), botonesVolver());
   } else if (G.resultado === "DESCONOCIDA") {
     cont.append(h("div", { class: "banner rojo" }, "Tarjeta desconocida"),
-      h("p", { class: "consejo" }, "No está registrada en este colegio. No entregue al niño; avise a Dirección."));
+      h("p", { class: "consejo" }, "No está registrada en este colegio. No entregue al niño; avise a Dirección."), botonesVolver());
   } else {
     const a = adulto(G.adultoId);
     const [txt, cls] = { VERDE: ["Autorizado", "verde"], PENDIENTE: ["Todavía no autorizado", "rojo"], REVOCADO: ["Autorización revocada", "rojo"] }[G.resultado];
@@ -447,7 +488,7 @@ function vistaPadres() {
     h("div", { id: "qrCaja", class: "qr-caja" }),
     h("div", { class: "qr-codigo", id: "qrCodigo" }, "··· ···"),
     h("div", { class: "barra" }, h("i", { id: "qrBarra" })),
-    h("p", {}, "¿Olvidó la tarjeta? Muestre este código en la portería. Cambia cada 30 segundos, así una captura de pantalla no sirve después."));
+    h("p", {}, "¿Olvidó la tarjeta? Muestre este QR en la portería, o dícteles los 6 números si la cámara no lo lee. Cambia cada 30 segundos y vale una sola vez."));
   cont.append(qr);
   pintarQr();
 
@@ -526,7 +567,7 @@ function vistaDireccion() {
     h("div", { "data-tono": "cielo" }, h("b", {}, S.ninos.length), "Niños"),
     h("div", { "data-tono": "ok" }, h("b", {}, activos), "Adultos autorizados"),
     h("div", { "data-tono": "sol" }, h("b", {}, pend.length), "Esperan aprobación"),
-    h("div", { "data-tono": "lila" }, h("b", {}, pedidas), "Tarjetas pedidas")));
+    h("div", { "data-tono": "lila" }, h("b", {}, pedidas), "Tarjetas y llaveros pedidos")));
 
   if (pend.length) {
     cont.append(h("h3", { class: "subtitulo" }, "Esperan aprobación"));
@@ -557,8 +598,12 @@ function vistaDireccion() {
       const acciones = [];
       if (!a.tarjeta && !a.solicitud && a.estado !== "REVOCADO")
         acciones.push(h("button", { class: "mini", onclick: () => {
-          if (!confirm(`¿Pedir tarjeta para ${a.nombre}? ${precioTarjeta(a)}. PequePass la vincula y llega en el próximo lote semanal.`)) return;
-          conAdulto(a.id, (x) => { if (!x.solicitud) x.solicitud = Date.now(); })(); toast("Tarjeta pedida a PequePass"); } }, "Pedir tarjeta"));
+          if (!confirm(`¿Pedir tarjeta para ${a.nombre}? ${precioTarjeta(a)}. PequePass la graba y llega en el próximo lote semanal.`)) return;
+          pedir(a.id, "TARJETA"); } }, "Pedir tarjeta"));
+      if (!a.tarjeta && !a.solicitud && a.estado !== "REVOCADO")
+        acciones.push(h("button", { class: "mini", onclick: () => {
+          if (!confirm(`¿Pedir llavero para ${a.nombre}? ${precioTarjeta(a)}. Funciona igual que la tarjeta y va colgado de las llaves.`)) return;
+          pedir(a.id, "LLAVERO"); } }, "Pedir llavero"));
       if (a.envio)
         acciones.push(h("button", { class: "mini", onclick: () => { conAdulto(a.id, (x) => { x.envio = null; })(); toast(`Tarjeta activada y firmada por Dirección. ${nombreCorto(a)} ya puede usarla.`); } }, "Entregar y activar"));
       if (a.estado === "ACTIVO" && !a.titular)
@@ -576,10 +621,15 @@ function vistaDireccion() {
   return cont;
 }
 const precioTarjeta = (a) => a.titular ? "Incluida en el plan" : `US$${PRECIO_TARJETA}`;
+const nombreFormato = (a) => a.formato === "LLAVERO" ? "llavero" : "tarjeta";
+function pedir(id, formato) {
+  conAdulto(id, (x) => { if (!x.solicitud) { x.solicitud = Date.now(); x.formato = formato; } })();
+  toast(`${formato === "LLAVERO" ? "Llavero pedido" : "Tarjeta pedida"} a PequePass`);
+}
 function chipTarjeta(a) {
   if (a.envio) return h("span", { class: "chip sol" }, `${a.tarjeta} · en camino (${codigoPersona(a)})`);
   if (a.tarjeta) return h("span", { class: "chip neutro" }, a.tarjeta);
-  if (a.solicitud) return h("span", { class: "chip lila" }, `tarjeta pedida · ${codigoPersona(a)}`);
+  if (a.solicitud) return h("span", { class: "chip lila" }, `${a.formato === "LLAVERO" ? "llavero pedido" : "tarjeta pedida"} · ${codigoPersona(a)}`);
   return h("span", { class: "chip neutro" }, "sin tarjeta");
 }
 function formularioAdulto() {
@@ -592,7 +642,8 @@ function formularioAdulto() {
     h("label", {}, "Vehículo y placa", h("input", { name: "vehiculo", placeholder: "Ej. Sentra blanco AH258ST" })),
     h("label", {}, "Para los niños de", selFam),
     h("label", { class: "check-linea" }, h("input", { type: "checkbox", name: "ambos", checked: true }), "Los dos padres firmaron la autorización en mesa"),
-    h("label", { class: "check-linea" }, h("input", { type: "checkbox", name: "tarjeta", checked: true }), `Pedir tarjeta a PequePass (US$${PRECIO_TARJETA})`),
+    h("label", {}, `Pedir a PequePass (US$${PRECIO_TARJETA})`, h("select", { name: "formato" },
+      h("option", { value: "TARJETA" }, "Tarjeta"), h("option", { value: "LLAVERO" }, "Llavero (va con las llaves)"), h("option", { value: "" }, "Nada por ahora (usará el QR de un padre)"))),
     h("p", { class: "nota" }, "La foto se toma con la cámara del teléfono el día del registro. Sin tarjeta puede retirar con el QR de un padre."),
     h("button", { class: "grande" }, "Guardar"));
   f.addEventListener("submit", (e) => {
@@ -600,19 +651,19 @@ function formularioAdulto() {
     const d = new FormData(f), fam = d.get("familia");
     const veh = (d.get("vehiculo") || "").trim();
     const m = veh.match(/([A-Z]{2}\d{3}[A-Z]{2})$/i);
-    const ambos = d.get("ambos") === "on", pideTarjeta = d.get("tarjeta") === "on";
+    const ambos = d.get("ambos") === "on", formato = d.get("formato"), pideTarjeta = !!formato;
     const nuevoId = "a" + Date.now();
     cambiar(() => { if (!adulto(nuevoId)) S.adultos.push({
       id: nuevoId, nombre: d.get("nombre").trim(), parentesco: d.get("parentesco").trim(), titular: false,
       familia: fam, ninos: hijosDe(fam).map((n) => n.id),
       vehiculo: m ? veh.slice(0, m.index).trim() || "Vehículo" : veh || "A pie", placa: m ? m[1].toUpperCase() : "",
-      tarjeta: null, solicitud: pideTarjeta ? Date.now() : null, estado: ambos ? "ACTIVO" : "PENDIENTE",
+      tarjeta: null, solicitud: pideTarjeta ? Date.now() : null, formato: formato || null, estado: ambos ? "ACTIVO" : "PENDIENTE",
       aprobaciones: ambos ? titulares(fam).map((t) => t.id) : [titulares(fam)[0].id],
       look: S.adultos.length,
     }); });
     formAbierto = false;
     pintar();
-    toast((ambos ? "Adulto autorizado." : "Guardado. Falta la aprobación del otro padre.") + (pideTarjeta ? " Tarjeta pedida a PequePass." : ""));
+    toast((ambos ? "Adulto autorizado." : "Guardado. Falta la aprobación del otro padre.") + (pideTarjeta ? (formato === "LLAVERO" ? " Llavero pedido a PequePass." : " Tarjeta pedida a PequePass.") : ""));
   });
   return f;
 }
@@ -647,7 +698,7 @@ function vistaPequePass() {
     const listo = a.estado === "ACTIVO";
     cont.append(h("div", { class: "fila-evento" }, avatarCerrado(),
       h("div", { class: "txt" }, h("strong", {}, codigoPersona(a)),
-        h("span", {}, `Nombre cifrado · pedido ${hace(a.solicitud)}`),
+        h("span", {}, `${a.formato === "LLAVERO" ? "🔑 Llavero" : "💳 Tarjeta"} · nombre cifrado · pedido ${hace(a.solicitud)}`),
         h("span", { class: "fila" }, h("span", { class: "chip " + (a.titular ? "ok" : "lila") }, precioTarjeta(a)), listo ? null : h("span", { class: "chip sol" }, "espera la firma de los padres"))),
       h("div", { class: "lado" }, listo && S.pool.length
         ? h("button", { class: "mini", onclick: () => vincularTarjeta(a.id) }, `Grabar ${S.pool[0]}`)
@@ -665,11 +716,11 @@ function vistaPequePass() {
   for (const c of cobros) {
     const a = adulto(c.adulto);
     tabla.append(h("div", { class: "fila-evento" },
-      h("div", { class: "txt" }, h("strong", {}, `Tarjeta adicional ${c.tarjeta}`), h("span", {}, `${a ? codigoPersona(a) : "—"} · ${new Date(c.hora).toLocaleDateString("es-VE", { day: "numeric", month: "short" })}`)),
+      h("div", { class: "txt" }, h("strong", {}, `${c.formato === "LLAVERO" ? "Llavero" : "Tarjeta"} adicional ${c.tarjeta}`), h("span", {}, `${a ? codigoPersona(a) : "—"} · ${new Date(c.hora).toLocaleDateString("es-VE", { day: "numeric", month: "short" })}`)),
       h("span", { class: "hora" }, `$${c.monto}`)));
   }
   tabla.append(h("div", { class: "fila-evento total" }, h("div", { class: "txt" }, h("strong", {}, "Total tarjetas")), h("strong", {}, `$${total}`)));
-  cont.append(tabla, h("p", { class: "nota" }, `Las tarjetas de los dos padres van incluidas en el plan. Cada tarjeta adicional (abuelos, niñeras, choferes) cuesta US$${PRECIO_TARJETA} y se factura con la mensualidad.`));
+  cont.append(tabla, h("p", { class: "nota" }, `Las tarjetas o llaveros de los dos padres van incluidos en el plan; cada familia elige el formato. Cada tarjeta o llavero adicional (abuelos, niñeras, choferes) cuesta US$${PRECIO_TARJETA} y se factura con la mensualidad.`));
   return cont;
 }
 function vincularTarjeta(id) {
@@ -678,7 +729,7 @@ function vincularTarjeta(id) {
     const x = adulto(id);
     if (!x || x.tarjeta || !S.pool.length) return;
     x.tarjeta = S.pool.shift(); x.envio = "EN_CAMINO";
-    if (!x.titular) { S.cobros = S.cobros || []; S.cobros.push({ id: "c" + t, adulto: x.id, tarjeta: x.tarjeta, monto: PRECIO_TARJETA, hora: t }); }
+    if (!x.titular) { S.cobros = S.cobros || []; S.cobros.push({ id: "c" + t, adulto: x.id, tarjeta: x.tarjeta, formato: x.formato, monto: PRECIO_TARJETA, hora: t }); }
   });
   toast("Tarjeta grabada. Sale en el lote de esta semana.");
 }
@@ -836,7 +887,9 @@ function vistaTV() {
 // ---------- Anuncio con sonido y voz (TV y pestaña Maestras) ----------
 // Los navegadores no dejan sonar nada hasta que alguien toca la pantalla una vez:
 // por eso el TV muestra "Activar sonido" al abrir.
-var vistos = null, audio = null, sonidoListo = false, cola = [], anunciando = false;
+// Sin "= valor": el arranque usa estas variables antes de llegar a esta línea, y asignarlas aquí las borraría.
+var vistos, audio, sonidoListo, anunciando;
+var cola = cola || [];
 function detectarAnuncios() {
   detectarAvisos();
   const abiertos = S.eventos.filter((e) => e.estado === "ANUNCIADO");
@@ -884,7 +937,9 @@ function esperandoAqui() {
   return S.eventos.filter((e) => e.estado === "ANUNCIADO" && nino(e.nino) && (rol === "maestras" ? nino(e.nino).salon === salonVista : (!S.salones.some((x) => x.id === TV) || nino(e.nino).salon === TV)));
 }
 function activarSonido() {
-  try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
+  if (audio) audio.resume();
+  desbloquearVoz();
   sonidoListo = true;
   campana();
   hablar("Sonido activado");
@@ -902,29 +957,56 @@ function campana() {
     o.connect(g).connect(audio.destination); o.start(t + d); o.stop(t + d + 1.2);
   });
 }
+// Voz. En Android, Chrome solo deja hablar después de que alguien toca la
+// pantalla, y se traga la frase si se llama a cancel() justo antes de speak().
+var vozActual = null, vocesEs = [], vozError = "";
+function cargarVoces() {
+  if (!("speechSynthesis" in window)) return;
+  vocesEs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
+}
+if ("speechSynthesis" in window) { cargarVoces(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", () => { cargarVoces(); if (rol === "tv" || rol === "maestras") repintarSeguro(); }); }
+function vozElegida() {
+  return vocesEs.find((v) => /^es[-_](VE|US|MX|419|CO)/i.test(v.lang)) || vocesEs[0] || null;
+}
 function hablar(texto) {
   if (!sonidoListo || !("speechSynthesis" in window)) return;
-  const u = new SpeechSynthesisUtterance(texto);
-  const voces = speechSynthesis.getVoices();
-  const voz = voces.find((v) => /^es[-_](VE|US|MX|419)/i.test(v.lang)) || voces.find((v) => /^es/i.test(v.lang));
-  if (voz) u.voice = voz;
-  u.lang = voz ? voz.lang : "es-ES"; u.rate = 0.95;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+  const decir = () => {
+    const u = new SpeechSynthesisUtterance(texto);
+    const voz = vozElegida();
+    u.lang = voz ? voz.lang : "es-ES"; u.rate = 0.95; u.volume = 1;
+    if (voz) try { u.voice = voz; } catch {}
+    u.onerror = (e) => { if (e.error !== "interrupted" && e.error !== "canceled") { vozError = e.error || "desconocido"; toast(`La voz no pudo hablar (${vozError}). Toque "Probar sonido".`); } };
+    vozActual = u; // guardar la referencia: si no, Chrome a veces la descarta antes de hablar
+    if (speechSynthesis.resume) speechSynthesis.resume();
+    speechSynthesis.speak(u);
+  };
+  if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(decir, 250); } else decir();
+}
+// Se llama dentro de un toque: deja lista la voz además del sonido.
+function desbloquearVoz() {
+  if (!("speechSynthesis" in window)) return;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {}
 }
 function barraSonido() {
   if (rol !== "tv" && rol !== "maestras") return null;
   if (!sonidoListo) return h("button", { class: "activar-sonido", autofocus: true, onclick: activarSonido }, "🔔  Activar sonido y voz");
   const esperando = esperandoAqui();
   const poner = (lista) => { cola.push(...lista); if (!anunciando) siguienteAnuncio(); };
-  return h("div", { class: "probar-sonido" },
-    h("button", { class: "mini", onclick: () => poner([{ prueba: true }]) }, "Probar sonido"),
-    esperando.length ? h("button", { class: "mini", onclick: () => poner(esperando) }, `Repetir anuncios (${esperando.length})`) : null);
+  const voz = vozElegida();
+  const estadoVoz = !("speechSynthesis" in window)
+    ? "Este navegador no tiene voz: use Chrome."
+    : voz ? `Voz: ${voz.name} (${voz.lang})` : "No se encontró una voz en español: revise Ajustes → Texto a voz.";
+  return h("div", {},
+    h("div", { class: "probar-sonido" },
+      h("button", { class: "mini", onclick: () => { desbloquearVoz(); poner([{ prueba: true }]); } }, "Probar sonido"),
+      esperando.length ? h("button", { class: "mini", onclick: () => poner(esperando) }, `Repetir anuncios (${esperando.length})`) : null),
+    h("p", { class: "estado-voz" }, estadoVoz + (vozError ? ` · último error: ${vozError}` : "")));
 }
 
 // ---------- Notificación en el teléfono de los padres ----------
 // En el producto real es una notificación push a los dos titulares. En la
 // demostración aparece como un aviso arriba de la pantalla con sonido.
-var avisosVistos = null;
+var avisosVistos;
 function detectarAvisos() {
   const claves = S.eventos.map((e) => `${e.id}:${e.estado}`);
   if (!avisosVistos) { avisosVistos = new Set(claves); return; }
@@ -952,7 +1034,11 @@ function notificar(titulo, texto) {
   setTimeout(() => { n.classList.add("sale"); setTimeout(() => n.remove(), 400); }, 6000);
 }
 // Un toque en cualquier parte deja listo el sonido (los navegadores lo exigen).
-document.addEventListener("pointerdown", () => {
+// Antes, un toque cualquiera activaba la campana pero no la voz: por eso sonaba
+// el timbre sin decir el nombre. Ahora cualquier toque activa las dos.
+document.addEventListener("pointerdown", (ev) => {
+  if (ev.target.closest && ev.target.closest(".activar-sonido")) return; // ese botón lo hace él mismo
   if (!audio) try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {}
   if (audio && audio.state === "suspended") audio.resume();
+  if (!sonidoListo && (rol === "tv" || rol === "maestras")) { desbloquearVoz(); sonidoListo = true; setTimeout(repintarSeguro, 0); }
 }, true);

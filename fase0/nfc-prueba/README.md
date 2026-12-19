@@ -101,3 +101,9 @@ En Chromium de escritorio, con un lector NFC simulado, se comprobó:
 - que la aplicación abre sin red.
 
 Falta lo que solo se prueba en un teléfono real: la antena NFC, el tiempo físico, el sol y el modo avión de Android.
+
+### Voz, código manual y llaveros (19-dic-2026)
+
+- **Voz en la TV:** el primer toque en la pantalla desbloquea el timbre y la voz. Abajo aparece qué voz se usa (por ejemplo «Voz: Google español»). Si dice que no hay voz en español, hay que instalarla en Ajustes → Texto a voz del equipo, y usar Chrome.
+- **Código manual en Portería:** si la cámara no lee el QR, el padre dicta los 6 dígitos de su pase y la portera los escribe. Cada código cambia cada 30 segundos y sirve una sola vez.
+- **Llaveros:** Dirección puede pedir tarjeta o llavero para cada adulto. Costos en `founder/tarjetas-nfc-costos.md`.

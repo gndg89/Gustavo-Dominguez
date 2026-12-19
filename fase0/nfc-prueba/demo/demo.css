@@ -372,3 +372,11 @@ body.modo-tv main { max-width: none; padding: 3vh 3vw; }
 .tv-sel button:focus { outline: 3px solid var(--sol); outline-offset: 2px; }
 
 .avatar.cifrado { display: grid; place-items: center; background: var(--arena); font-size: 20px; }
+.estado-voz { text-align: center; font-size: 12px; color: var(--suave); margin-top: 8px; }
+
+/* Código del padre escrito a mano */
+.codigo-manual { margin-top: 16px; text-align: left; }
+.codigo-manual label { display: block; font-size: 13px; font-weight: 700; color: var(--suave); margin-bottom: 6px; text-align: center; }
+.codigo-fila { display: flex; gap: 8px; }
+.codigo-fila input { flex: 1; min-width: 0; font-size: 24px; font-weight: 800; letter-spacing: .18em; text-align: center; padding: 10px; border-radius: 14px; border: 1.5px solid var(--borde); font-family: inherit; }
+.codigo-fila button { margin: 0; }
