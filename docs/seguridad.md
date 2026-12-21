@@ -82,7 +82,7 @@ Lo que pides es que el nombre **no aparezca en ningún lado**, salvo en la panta
 ### Opción C: mostrar lo mínimo (complemento obligatorio de A o B)
 
 - En el TV y en el anuncio en voz aparece solo el **nombre y la inicial del apellido** ("Sofía P."), y **solo mientras lo están esperando**. Al entregarlo desaparece. **Ya está aplicado en la demostración.**
-- En la portería, el nombre del niño aparece **solo después de una lectura válida** de tarjeta o QR. No hay una lista de niños para buscar.
+- En la portería, el nombre del niño aparece **solo después de una lectura válida** de tarjeta o QR. No hay una lista de niños para buscar. **Única excepción, la entrega sin tarjeta:** hay que escribir al menos 3 letras del nombre, salen como máximo 3 resultados, y cada entrega queda registrada en Dirección con aviso a los dos padres, que pueden detenerla. En la Fase 1, cada búsqueda también queda en la auditoría y tiene un límite por turno de salida.
 - **No se guardan fotos de niños.** Solo se guardan fotos de los adultos autorizados, que el portero necesita para comparar.
 - Las notificaciones a los padres llevan solo el nombre, sin apellido ni salón.
 - Los datos de la jornada se borran de los aparatos al terminar el día, y la bitácora vieja se conserva solo el tiempo que se acuerde con el colegio.

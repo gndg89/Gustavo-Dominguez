@@ -348,7 +348,7 @@ function marcarEntregado(eventoId, por) {
   const t = Date.now();
   cambiar(() => {
     const e = S.eventos.find((x) => x.id === eventoId);
-    if (e && e.estado === "ANUNCIADO") {
+    if (e && e.estado === "ANUNCIADO" && !e.objetado) {
       e.estado = "ENTREGADO"; e.entregado = t; e.entregadoPor = por;
       e.avisados = titulares(nino(e.nino).familia).map((x) => x.id); // los dos padres reciben el aviso
     }
@@ -367,9 +367,84 @@ function formularioCodigo() {
   f.addEventListener("submit", (e) => { e.preventDefault(); entrada.blur(); simularLectura("codigo", entrada.value); });
   return f;
 }
+// ---------- Entrega sin tarjeta: la maestra reconoce al adulto ----------
+// Queda registrada con motivo y quién la hizo, y los dos padres pueden detenerla desde su teléfono.
+const MOTIVOS = ["Olvidó la tarjeta", "Sin teléfono o sin batería", "Tarjeta dañada", "Otro motivo"];
+const normal = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function buscarNinos(q) {
+  q = normal(q.trim());
+  if (q.length < 3) return []; // sin lista completa: hay que saber el nombre
+  return S.ninos.filter((n) => { const t = normal(n.nombre); return t.startsWith(q) || t.split(" ").some((p) => p.startsWith(q)); }).slice(0, 3);
+}
+function vistaManual(cont) {
+  cont.append(h("div", { class: "banner sol" }, "Entrega sin tarjeta"),
+    h("p", { class: "consejo" }, "Solo si usted reconoce al adulto. Queda registrada con su nombre, y les avisamos a los dos padres, que pueden detenerla desde su teléfono."));
+  const n = G.ninoId && nino(G.ninoId);
+  if (!n) {
+    const res = h("div", { class: "ninos-retiro" });
+    const entrada = h("input", { name: "buscar-nino", autocomplete: "off", placeholder: "Escriba el nombre del niño", "aria-label": "Nombre del niño", value: G.busca || "" });
+    const mostrar = () => {
+      const hallados = buscarNinos(entrada.value);
+      res.replaceChildren(...(hallados.length ? hallados.map((x) => {
+        const ocupado = eventoAbierto(x.id) ? "Ya avisado" : entregaHoy(x.id) ? "Ya salió" : null;
+        return h("button", { class: "nino-opcion" + (ocupado ? " inactivo" : ""), disabled: !!ocupado, onclick: () => { G.ninoId = x.id; pintar(); } },
+          h("span", { class: "nino-txt" }, h("strong", {}, x.nombre), chipSalon(x)), ocupado ? h("span", { class: "chip neutro" }, ocupado) : null);
+      }) : [h("p", { class: "vacio" }, entrada.value.trim().length < 3 ? "Escriba al menos 3 letras." : "Ningún niño con ese nombre.")]));
+    };
+    entrada.addEventListener("input", () => { G.busca = entrada.value; mostrar(); });
+    mostrar();
+    cont.append(h("h3", { class: "subtitulo" }, "¿A quién viene a buscar?"), h("div", { class: "codigo-manual buscar" }, entrada), res);
+  } else {
+    cont.append(h("div", { class: "fila-evento" }, h("span", { class: "avatar inicial " + salon(n.salon).color }, n.nombre[0]),
+      h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, salon(n.salon).nombre)),
+      h("button", { class: "mini", onclick: () => { G.ninoId = null; G.adultoId = null; G.motivo = null; pintar(); } }, "Cambiar")));
+    cont.append(h("h3", { class: "subtitulo" }, "¿Quién vino? Compare la cara con la foto"));
+    const opciones = h("div", { class: "botones-sim" });
+    for (const a of S.adultos.filter((x) => x.ninos.includes(n.id))) {
+      const ok = a.estado === "ACTIVO";
+      opciones.append(h("button", { class: "sim" + (G.adultoId === a.id ? " elegido" : ""), disabled: !ok, onclick: () => { G.adultoId = a.id; pintar(); } },
+        foto(a), h("span", {}, `${a.nombre.split(" ").slice(0, 2).join(" ")} · ${a.parentesco.toLowerCase()}`), chipEstado(a)));
+    }
+    cont.append(opciones,
+      h("button", { class: "secundario peligro-borde", onclick: rechazarManual }, "Es otra persona: no está en la lista"));
+    if (G.adultoId) {
+      cont.append(h("h3", { class: "subtitulo" }, "¿Por qué no trae tarjeta?"),
+        h("div", { class: "selector motivos" }, MOTIVOS.map((m) => h("button", { class: G.motivo === m ? "activa" : "", onclick: () => { G.motivo = m; pintar(); } }, m))),
+        h("button", { class: "grande", disabled: !G.motivo, onclick: confirmarManual }, "Avisar al salón"));
+    }
+  }
+  cont.append(h("div", { class: "acciones" }, h("button", { class: "secundario", onclick: () => { G = null; pintar(); } }, "Cancelar")));
+}
+function confirmarManual() {
+  const { ninoId, adultoId, motivo } = G, t = Date.now();
+  if (eventoAbierto(ninoId) || entregaHoy(ninoId)) { G = null; pintar(); return toast("Ese niño ya fue avisado o ya salió."); }
+  G = null;
+  cambiar(() => {
+    if (S.eventos.some((e) => e.nino === ninoId && e.estado === "ANUNCIADO")) return;
+    S.eventos.push({ id: `e${t}${ninoId}`, adulto: adultoId, nino: ninoId, metodo: "Sin tarjeta", manual: true, motivo, reconocidoPor: "Maestra de la cola", hora: t, estado: "ANUNCIADO" });
+  });
+  toast(`Aviso enviado: ${nombreCorto(nino(ninoId))}. Sus padres lo reciben y pueden detenerlo.`);
+}
+function rechazarManual() {
+  const ninoId = G.ninoId, t = Date.now();
+  G = { resultado: "MANUAL_NO", ninoId };
+  cambiar(() => { S.eventos.push({ id: `e${t}${ninoId}`, adulto: null, nino: ninoId, metodo: "Sin tarjeta", manual: true, reconocidoPor: "Maestra de la cola", hora: t, estado: "RECHAZADO" }); });
+}
+function detenerEntrega(e) {
+  const n = nino(e.nino);
+  if (!confirm(`¿Detener la entrega de ${nombreCorto(n)}? El colegio no la entregará y llamará a Dirección.`)) return;
+  const id = e.id, yo = YO;
+  cambiar(() => { const x = S.eventos.find((y) => y.id === id); if (x && x.estado === "ANUNCIADO") x.objetado = yo; });
+  toast("Entrega detenida. Avisamos al colegio.");
+}
+function cancelarAviso(e) {
+  const id = e.id;
+  cambiar(() => { const x = S.eventos.find((y) => y.id === id); if (x && x.estado === "ANUNCIADO") { x.estado = "DETENIDO"; x.detenido = Date.now(); } });
+  toast("Aviso cancelado. El niño sigue en el salón.");
+}
 function vistaPorteria() {
   const cont = h("div", {});
-  cont.append(rolTitulo("Lo que ve la portera", "Acerca la tarjeta al teléfono y en un segundo ve la cara del adulto, su carro y a quién puede llevarse."));
+  cont.append(rolTitulo("Lo que ve la maestra de la cola", "Acerca la tarjeta al teléfono y en un segundo ve la cara del adulto, su carro y a quién puede llevarse."));
   cont.append(h("div", { class: "estado-red" }, h("span", { class: "punto" }), "En línea · lista actualizada ", hora(Date.now())));
   if (!G) cont.append(cajaLector());
 
@@ -379,7 +454,14 @@ function vistaPorteria() {
       h("strong", {}, "Acerque la tarjeta"),
       h("p", {}, "¿Olvidó la tarjeta? Escanee el QR de su teléfono"),
       h("button", { class: "boton-qr", onclick: escanearQr }, h("span", { class: "ico-cam" }), "Escanear QR con la cámara"),
-      formularioCodigo()));
+      formularioCodigo(),
+      h("button", { class: "secundario sin-tarjeta", onclick: () => { G = { resultado: "MANUAL", busca: "" }; pintar(); } }, "Sin tarjeta ni teléfono: lo reconozco")));
+  } else if (G.resultado === "MANUAL") {
+    vistaManual(cont);
+  } else if (G.resultado === "MANUAL_NO") {
+    const n = nino(G.ninoId);
+    cont.append(h("div", { class: "banner rojo" }, `No entregue a ${nombreCorto(n)}`),
+      h("p", { class: "consejo" }, `Esa persona no está autorizada. Ya les avisamos a ${titulares(n.familia).map(nombreCorto).join(" y ")}. Llame a uno de los padres o pase el caso a Dirección.`), botonesVolver());
   } else if (G.resultado === "QR_INVALIDO") {
     cont.append(h("div", { class: "banner rojo" }, "Código vencido o no válido"),
       h("p", { class: "consejo" }, "Pídale al padre que abra de nuevo su pase: el código cambia cada 30 segundos."), botonesVolver());
@@ -435,19 +517,20 @@ function vistaPorteria() {
   // Cola de espera
   const abiertos = S.eventos.filter((e) => e.estado === "ANUNCIADO");
   cont.append(h("h3", { class: "subtitulo" }, `En espera ahora (${abiertos.length})`));
-  if (!abiertos.length) cont.append(h("p", { class: "vacio" }, "Nadie esperando en la reja."));
+  if (!abiertos.length) cont.append(h("p", { class: "vacio" }, "Nadie esperando en la cola."));
   for (const e of abiertos) {
     const a = adulto(e.adulto), n = nino(e.nino);
     cont.append(h("div", { class: "fila-evento" }, foto(a),
       h("div", { class: "txt" }, h("strong", {}, n.nombre), h("span", {}, `${a.nombre} · ${salon(n.salon).nombre}`)),
       h("div", { class: "lado" }, h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)),
+        e.objetado ? h("span", { class: "chip alerta" }, `Detenida por ${nombreCorto(adulto(e.objetado))}`) :
         h("button", { class: "mini", onclick: () => { marcarEntregado(e.id, "Portería"); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}. Avisamos a sus padres.`); } }, "Entregado"))));
   }
 
   // Simulador
   const sim = h("details", { class: "simular", open: simAbierto, ontoggle: (e) => (simAbierto = e.target.open) },
     h("summary", {}, "Simular una lectura"),
-    h("p", {}, "En la reja real, la portera solo acerca la tarjeta. Aquí puedes probar cada caso:"));
+    h("p", {}, "En la cola real, la maestra solo acerca la tarjeta. Aquí puedes probar cada caso:"));
   const botones = h("div", { class: "botones-sim" });
   for (const a of S.adultos) botones.append(h("button", { class: "sim", onclick: () => simularLectura("tarjeta", a.id) }, foto(a), h("span", {}, a.nombre.split(" ").slice(0, 2).join(" ")), chipEstado(a)));
   botones.append(h("button", { class: "sim", onclick: () => simularLectura("qr") }, h("span", { class: "avatar qr-ico" }, "QR"), h("span", {}, "QR de María Fernanda"), h("span", { class: "chip neutro" }, "olvidó la tarjeta")));
@@ -475,9 +558,12 @@ function vistaPadres() {
     const av = h("div", { class: "tarjeta avisos" }, h("div", { class: "lector-cab" }, h("strong", {}, "Avisos de hoy"), h("span", { class: "chip neutro" }, "les llega a los dos padres")));
     for (const e of misEventos) {
       const [tit, txt] = textoAviso(e);
-      av.append(h("div", { class: "aviso " + (e.estado === "ENTREGADO" ? "ok" : "sol") },
-        h("span", { class: "aviso-ico" }, e.estado === "ENTREGADO" ? "✓" : "🚗"),
-        h("div", {}, h("strong", {}, tit), h("span", {}, txt))));
+      const alerta = e.estado === "RECHAZADO" || e.estado === "DETENIDO" || e.objetado;
+      const puedeDetener = e.manual && e.estado === "ANUNCIADO" && !e.objetado;
+      av.append(h("div", { class: "aviso " + (alerta ? "rojo" : e.estado === "ENTREGADO" ? "ok" : "sol") },
+        h("span", { class: "aviso-ico" }, alerta ? "!" : e.estado === "ENTREGADO" ? "✓" : "🚗"),
+        h("div", {}, h("strong", {}, tit), h("span", {}, txt),
+          puedeDetener ? h("button", { class: "mini peligro", onclick: () => detenerEntrega(e) }, "No es correcto: detener") : null)));
     }
     cont.append(av);
   }
@@ -510,7 +596,8 @@ function vistaPadres() {
   for (const n of hijosDe(fam)) {
     const ab = eventoAbierto(n.id), ent = entregaHoy(n.id);
     let txt, cls;
-    if (ab) { txt = `${adulto(ab.adulto).nombre} llegó a buscarle · ${hora(ab.hora)}`; cls = "sol"; }
+    if (ab && ab.objetado) { txt = "Entrega detenida: sigue en el kínder"; cls = "alerta"; }
+    else if (ab) { txt = `${adulto(ab.adulto).nombre} llegó a buscarle${ab.manual ? " (sin tarjeta)" : ""} · ${hora(ab.hora)}`; cls = "sol"; }
     else if (ent) { txt = `Salió con ${adulto(ent.adulto).nombre} · ${hora(ent.entregado)}`; cls = "ok"; }
     else { txt = "Todavía en el salón"; cls = "neutro"; }
     cont.append(h("div", { class: "fila-evento" },
@@ -535,8 +622,15 @@ function vistaPadres() {
 }
 function textoAviso(e) {
   const a = adulto(e.adulto), n = nino(e.nino), quien = a ? (a.id === YO ? "tú" : `${a.nombre} (${a.parentesco.toLowerCase()})`) : "un adulto";
+  const objetor = e.objetado && adulto(e.objetado);
+  if (e.estado === "RECHAZADO")
+    return [`Alguien sin autorización vino por ${n.nombre}`, `A las ${hora(e.hora)}, la maestra de la cola no lo entregó. Si sabe quién es, llame al colegio.`];
+  if (e.estado === "DETENIDO" || objetor)
+    return [`Entrega de ${n.nombre} detenida`, `${objetor ? (objetor.id === YO ? "Tú no la reconociste" : `${objetor.nombre} no la reconoció`) : "El colegio la canceló"}. ${nombreCorto(n)} sigue en el kínder.`];
   if (e.estado === "ENTREGADO")
-    return [`${n.nombre} ya salió del kínder`, `Se fue con ${quien} · ${hora(e.entregado)}${e.entregadoPor ? ` · lo entregó ${e.entregadoPor}` : ""}`];
+    return [`${n.nombre} ya salió del kínder`, `Se fue con ${quien} · ${hora(e.entregado)}${e.manual ? " · sin tarjeta" : ""}${e.entregadoPor ? ` · lo entregó ${e.entregadoPor}` : ""}`];
+  if (e.manual)
+    return [`Vinieron a buscar a ${n.nombre}, sin tarjeta`, `A las ${hora(e.hora)}, la maestra de la cola reconoció a ${quien} (${(e.motivo || "sin motivo").toLowerCase()}). Si no es correcto, deténgala.`];
   return [`Vinieron a buscar a ${n.nombre}`, `${a ? (a.id === YO ? "Llegaste" : `Llegó ${a.nombre} (${a.parentesco.toLowerCase()})`) : "Llegó un adulto"} · ${hora(e.hora)} · ${e.metodo}`];
 }
 let qrPaso = -1;
@@ -582,6 +676,20 @@ function vistaDireccion() {
     }
   }
   if (sinTarjeta) cont.append(h("p", { class: "consejo" }, `${sinTarjeta} adulto${sinTarjeta > 1 ? "s" : ""} autorizado${sinTarjeta > 1 ? "s" : ""} sin tarjeta: puede${sinTarjeta > 1 ? "n" : ""} usar el QR o el retiro manual.`));
+
+  // Registro de entregas sin tarjeta (para revisar que no se vuelvan costumbre)
+  const manuales = S.eventos.filter((e) => e.manual).slice().reverse();
+  if (manuales.length) {
+    cont.append(h("h3", { class: "subtitulo" }, `Entregas sin tarjeta hoy (${manuales.length})`));
+    for (const e of manuales) {
+      const a = adulto(e.adulto), n = nino(e.nino);
+      const [txt, cls] = e.estado === "RECHAZADO" ? ["No entregado: persona no autorizada", "alerta"] : (e.estado === "DETENIDO" || e.objetado) ? [`Detenida por ${e.objetado ? nombreCorto(adulto(e.objetado)) : "el colegio"}`, "alerta"] : e.estado === "ENTREGADO" ? ["Entregado", "ok"] : ["Esperando", "sol"];
+      cont.append(h("div", { class: "fila-evento" }, a ? foto(a) : h("span", { class: "avatar qr-ico" }, "?"),
+        h("div", { class: "txt" }, h("strong", {}, `${n.nombre} · ${a ? a.nombre : "persona no autorizada"}`),
+          h("span", {}, `${e.motivo ? e.motivo + " · " : ""}lo decidió la ${e.reconocidoPor.toLowerCase()} · ${hora(e.hora)}`),
+          h("span", { class: "fila" }, h("span", { class: "chip " + cls }, txt)))));
+    }
+  }
 
   // Agregar adulto
   cont.append(h("button", { class: "grande", onclick: () => { formAbierto = !formAbierto; pintar(); } }, formAbierto ? "Cerrar formulario" : "+ Agregar adulto autorizado"));
@@ -753,12 +861,17 @@ function vistaMaestras() {
     h("div", { class: "reloj", id: "reloj" }, hora(Date.now()))));
 
   cont.append(h("h3", { class: "subtitulo" }, abiertos.length ? `Vinieron a buscar (${abiertos.length})` : "Vinieron a buscar"));
-  if (!abiertos.length) cont.append(h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nadie esperando"), h("span", {}, "Cuando la portera avise, aparece aquí con la foto de quien vino.")));
+  if (!abiertos.length) cont.append(h("div", { class: "tarjeta vacio-grande" }, h("strong", {}, "Nadie esperando"), h("span", {}, "Cuando la maestra de la cola avise, aparece aquí con la foto de quien vino.")));
   for (const e of abiertos) {
     const a = adulto(e.adulto), n = nino(e.nino);
     cont.append(h("div", { class: "tarjeta llamado" },
       h("div", { class: "llamado-nino" }, h("span", { class: "avatar inicial grande " + s.color }, n.nombre[0]), h("div", {}, h("strong", {}, n.nombre), h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)))),
-      h("div", { class: "llamado-adulto" }, foto(a), h("div", {}, h("span", { class: "etq" }, "Lo vino a buscar"), h("strong", {}, a.nombre), h("span", {}, `${a.parentesco} · ${e.metodo}`))),
+      h("div", { class: "llamado-adulto" }, foto(a), h("div", {}, h("span", { class: "etq" }, "Lo vino a buscar"), h("strong", {}, a.nombre), h("span", {}, e.manual ? a.parentesco : `${a.parentesco} · ${e.metodo}`),
+        e.manual ? h("span", { class: "chip sol" }, `Sin tarjeta · ${e.motivo || ""}`) : null)),
+      e.objetado ? h("div", { class: "detenida" },
+        h("div", { class: "banner rojo" }, `${nombreCorto(adulto(e.objetado))} no reconoce esta entrega`),
+        h("p", { class: "consejo" }, `No entregue a ${nombreCorto(n)}. Llame a Dirección.`),
+        h("button", { class: "secundario", onclick: () => cancelarAviso(e) }, "Cancelar el aviso")) :
       h("button", { class: "grande", onclick: () => { marcarEntregado(e.id, `Maestra ${s.maestra}`); toast(`${nombreCorto(n)} salió con ${nombreCorto(a)}. Avisamos a ${titulares(n.familia).map(nombreCorto).join(" y ")}.`); } }, "Entregado")));
   }
 
@@ -871,7 +984,8 @@ function vistaTV() {
       col.append(h("div", { class: "tv-llamado" },
         h("span", { class: "avatar inicial " + s.color }, n.nombre[0]),
         h("div", { class: "tv-txt" }, h("strong", {}, nombrePublico(n)),
-          h("div", { class: "tv-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`))),
+          h("div", { class: "tv-quien" }, foto(a), h("span", {}, `${a.nombre} · ${a.parentesco.toLowerCase()}`)),
+          e.objetado ? h("span", { class: "chip alerta tv-detenida" }, "Detenida: no entregar") : null),
         h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora))));
     }
     if (idos.length) col.append(h("div", { class: "tv-idos" }, h("span", {}, "Ya se fueron"),
@@ -1008,16 +1122,18 @@ function barraSonido() {
 // demostración aparece como un aviso arriba de la pantalla con sonido.
 var avisosVistos;
 function detectarAvisos() {
-  const claves = S.eventos.map((e) => `${e.id}:${e.estado}`);
+  const clave = (e) => `${e.id}:${e.estado}:${e.objetado || ""}`;
+  const claves = S.eventos.map(clave);
   if (!avisosVistos) { avisosVistos = new Set(claves); return; }
   for (const e of S.eventos) {
-    const k = `${e.id}:${e.estado}`;
+    const k = clave(e);
     if (avisosVistos.has(k)) continue;
     avisosVistos.add(k);
     if (rol !== "padres") continue;
     const n = nino(e.nino), yo = adulto(YO);
     if (!n || !yo || n.familia !== yo.familia) continue;
-    if (e.estado === "ANUNCIADO" && e.adulto === YO) continue;
+    if (e.estado === "ANUNCIADO" && e.adulto === YO && !e.objetado) continue;
+    if (e.objetado === YO) continue; // quien la detuvo ya lo sabe
     const [tit, txt] = textoAviso(e);
     notificar(tit, txt);
   }

@@ -36,6 +36,7 @@ La demostración vive en **https://prueba-nfc-production.up.railway.app/demo/**.
 3. Elige **Pedro (chofer revocado)** y acerca la tarjeta → **rojo**.
 4. En la pestaña **Maestras** (o en tu teléfono), **Entregado** → a María le llega *"Sofía ya salió… con José"*.
 5. En el teléfono de María: **Revocar** a José → elige otra vez a José y acerca la tarjeta → **rojo**.
+6. *(Si el director pregunta "¿y si olvida la tarjeta?")* En Portería: **Sin tarjeta ni teléfono: lo reconozco** → escribe "Sofí" → elige a Carlos → "Olvidó la tarjeta" → **Avisar al salón**. A María le llega el aviso con el botón **"No es correcto: detener"**. Tócalo: la maestra del salón ve en rojo que no debe entregarla. *"La maestra sigue pudiendo reconocer a un papá, como hoy, pero queda registrado y los padres pueden frenarlo."*
 
 **Si algo falla en vivo:** cada pestaña funciona sola en un solo teléfono (sin sala). Cambia de pestaña y sigue el recorrido en un aparato.
 

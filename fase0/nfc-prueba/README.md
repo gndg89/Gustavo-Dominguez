@@ -107,3 +107,10 @@ Falta lo que solo se prueba en un teléfono real: la antena NFC, el tiempo físi
 - **Voz en la TV:** el primer toque en la pantalla desbloquea el timbre y la voz. Abajo aparece qué voz se usa (por ejemplo «Voz: Google español»). Si dice que no hay voz en español, hay que instalarla en Ajustes → Texto a voz del equipo, y usar Chrome.
 - **Código manual en Portería:** si la cámara no lee el QR, el padre dicta los 6 dígitos de su pase y la portera los escribe. Cada código cambia cada 30 segundos y sirve una sola vez.
 - **Llaveros:** Dirección puede pedir tarjeta o llavero para cada adulto. Costos en `founder/tarjetas-nfc-costos.md`.
+
+### Entrega sin tarjeta (21-dic-2026)
+
+- En Portería, **"Sin tarjeta ni teléfono: lo reconozco"**: la maestra escribe al menos 3 letras del nombre del niño (salen 3 resultados como máximo), compara la cara con las fotos de los autorizados, elige el motivo y avisa al salón. Los adultos revocados o pendientes no se pueden elegir.
+- Los dos padres reciben el aviso con el botón **"No es correcto: detener"**. Si uno lo toca, la maestra del salón y el TV ven en rojo que no deben entregar al niño.
+- **"Es otra persona"**: no se entrega, y los padres reciben el aviso de que alguien sin autorización vino a buscar al niño.
+- Dirección ve todas las entregas sin tarjeta del día.
