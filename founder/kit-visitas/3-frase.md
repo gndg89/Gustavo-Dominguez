@@ -7,7 +7,7 @@ La junta pidió **una sola frase sin "y"**: si necesitas "y", estás diciendo do
 | | Frase | Lo que destaca |
 | --- | --- | --- |
 | **A** | **Cada niño sale solo con un adulto que sus padres aprobaron.** | El resultado y la doble aprobación |
-| **B** | **La portera ve la cara de quien viene a buscar a cada niño antes de entregarlo.** | La verificación en la puerta |
+| **B** | **En la cola, la maestra ve la cara de quien viene por cada niño antes de entregarlo.** | La verificación en la puerta |
 | **C** | **Ningún niño se va con alguien que sus padres no autorizaron.** | La seguridad, dicha en negativo |
 | **D** | **Una salida ordenada donde solo un adulto aprobado se lleva a cada niño.** | El orden, para el director que sufre la salida |
 

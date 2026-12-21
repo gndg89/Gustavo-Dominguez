@@ -39,7 +39,7 @@ La demostración vive en **https://prueba-nfc-production.up.railway.app/demo/**.
 
 **Si algo falla en vivo:** cada pestaña funciona sola en un solo teléfono (sin sala). Cambia de pestaña y sigue el recorrido en un aparato.
 
-## Probarla con la portera (condición de la junta)
+## Probarla con la maestra de la cola (condición de la junta)
 
 Dale el teléfono de portería **sin explicar nada** y pídele: *"Acerque esta tarjeta y dígame qué hace."* Anota en `6-registro.md`:
 - ¿Miró la foto?

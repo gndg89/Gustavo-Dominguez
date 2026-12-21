@@ -23,7 +23,7 @@ se deja constancia de la intención de realizar un piloto de retiro seguro de al
 
 **2. Lo que hace PequePass**
 - Hace la jornada de registro de las familias, con foto, en las fechas que acuerde con el Colegio.
-- Entrega las tarjetas, configura el teléfono de portería y las pantallas de los salones, y entrena a la portera y a las maestras.
+- Entrega las tarjetas, configura el teléfono de portería y las pantallas de los salones, y entrena a las maestras de la salida y de los salones.
 - Da soporte por WhatsApp en la franja de salida, con respuesta en 10 minutos entre las [11:30] y las [13:00].
 - Entrega cada semana un reporte de las metas.
 

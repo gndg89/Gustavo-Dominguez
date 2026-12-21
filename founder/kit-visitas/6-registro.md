@@ -23,11 +23,11 @@ Zona elegida: **[__________]**
 
 ## Salidas observadas
 
-| # | Fecha | Colegio | Niños | Duración total | Cómo identifican hoy | Dónde falló | Lo que cambia del diseño |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | | |
-| 2 | | | | | | | |
-| 3 | | | | | | | |
+| # | Fecha | Colegio | Niños | Duración total | Carros en la cola (máx.) | Espera adelante → niño en el carro (promedio) | Cómo identifican hoy | Dónde falló | Lo que cambia del diseño |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | | | | | | | | | |
+| 2 | | | | | | | | | |
+| 3 | | | | | | | | | |
 
 ## Directores
 
@@ -48,7 +48,7 @@ Alterna el precio: **visitas impares → A ($1.50), visitas pares → B ($2.00)*
 
 **Resultado:** Sin interés · Interesado sin fecha · Presentación a la junta agendada · **Carta firmada** · Carta firmada con prepago.
 
-## Prueba con la portera
+## Prueba con la maestra de la cola
 
 | Fecha | Colegio | ¿Miró la foto? | ¿Entendió verde/rojo? | Segundos | Lo que preguntó |
 | --- | --- | --- | --- | --- | --- |

@@ -14,19 +14,21 @@ Haz 4 o 5, escucha y anota las palabras exactas:
 
 1. *"¿Cómo es hoy la salida? ¿Quién entrega a los niños y cómo sabe a quién?"*
 2. *"¿Cuándo fue la última vez que vino a buscar a un niño alguien que no estaba en la lista, o que nadie conocía? ¿Qué pasó?"*
-3. *"¿Le ha tocado un caso de padres separados, o una persona que ya no debía buscar al niño? ¿Cómo se enteró la portera?"*
+   Si usan cartón: *"Si alguien llega con el cartón y no es el papá, ¿qué pasa?"*
+   *"¿Cómo les avisa hoy un papá que otra persona va a buscar al niño?"*
+3. *"¿Le ha tocado un caso de padres separados, o una persona que ya no debía buscar al niño? ¿Cómo se enteró quien entrega a los niños?"*
 4. *"¿Cuánto tiempo le quita a usted o a la secretaría la salida cada día?"*
 5. *"¿Usan algún sistema para esto? ¿SAE, carnet, alguna app?"* Si usan SAE: *"¿Qué le gusta? ¿Qué le falta?"*
 6. *"¿Los padres le han pedido algo sobre la salida?"*
 
-**Señal de que hay dolor:** cuenta un caso concreto con fecha, se emociona, o dice "eso me preocupa mucho". **Señal de que no:** "aquí nunca ha pasado nada" o "la portera los conoce a todos". Si no hay dolor, no insistas: agradece, pregunta si conoce a otro director que sí lo viva y anótalo.
+**Señal de que hay dolor:** cuenta un caso concreto con fecha, se emociona, o dice "eso me preocupa mucho". **Señal de que no:** "aquí nunca ha pasado nada" o "las maestras los conocen a todos". Si no hay dolor, no insistas: agradece, pregunta si conoce a otro director que sí lo viva y anótalo.
 
 ## 5:00 – 10:00 · La demostración (5 minutos, tú no hablas mucho)
 
 Antes de mostrar, di **la frase** (`3-frase.md`) y pregunta: *"¿Qué entendió?"*. Anota la respuesta tal cual.
 
-1. **La puerta** (teléfono de portería): elige a José en el lector y acerca una tarjeta. *"La portera ve la cara de quien viene, su carro, y a qué niño puede llevarse."* Toca "Avisar al salón".
-2. **El salón** (TV o tablet): suena y aparece *"Vinieron a buscar a Sofía P."*. *"La maestra no tiene que adivinar ni gritar."*
+1. **La cola de carros** (teléfono de portería): elige a José en el lector y acerca una tarjeta. *"La maestra de la cola ve la cara de quien viene, su carro, y a qué niño puede llevarse. No necesita el cartón ni el walkie-talkie."* Toca "Avisar al salón".
+2. **El salón** (TV o tablet): suena y aparece *"Vinieron a buscar a Sofía P."*. *"La maestra se entera en la pantalla que ya tiene el salón. Si la maestra de la cola lee las tarjetas mientras los carros esperan, el niño ya está listo cuando su carro llega adelante."*
 3. **El adulto revocado:** elige a Pedro y acerca la tarjeta. Sale en **rojo**. *"Cualquiera de los dos padres puede quitarle el permiso a alguien desde su teléfono, y la portería lo sabe en segundos."*
 4. **Los padres** (segundo teléfono): toca "Entregado". Al teléfono del padre le llega *"Sofía ya salió con José, su abuelo."* *"Le llega a los dos padres."*
 5. **Para un tercero hacen falta los dos padres:** muéstralo en la pestaña Padres (aprobación pendiente).
@@ -38,9 +40,13 @@ No digas que ya funciona: está diseñado, no construido.
 
 **Pregunta después de la demostración:** *"¿Qué parte de esto le resolvería algo aquí?"* y *"¿Qué le falta?"*. Calla y anota.
 
+Si queda tiempo, dos preguntas de diseño (anota la respuesta textual):
+- *"Si un papá quiere quitarle el permiso a alguien, ¿prefiere que se aplique de inmediato y a usted le llegue el aviso, o que pase primero por usted?"*
+- *"Para que otra persona busque al niño **solo hoy**, ¿basta con que lo pida un papá, o deben estar de acuerdo los dos?"*
+
 ## 10:00 – 13:00 · La oferta (Kínder Fundador)
 
-> "Estamos buscando 5 kínderes fundadores antes del 31 de marzo. El piloto dura 6 semanas, sin costo de software y sin costo para los padres. Nosotros hacemos el registro de las familias y entrenamos a la portera: su secretaría no carga nada. Antes de empezar firmamos metas: 85% de familias registradas, menos de 3 segundos por carro y cero entregas a alguien no autorizado. Si no se cumplen, retiramos todo y borramos los datos, sin penalidad."
+> "Estamos buscando 5 kínderes fundadores antes del 31 de marzo. El piloto dura 6 semanas, sin costo de software y sin costo para los padres. Nosotros hacemos el registro de las familias y entrenamos a las maestras de la salida: su secretaría no carga nada. Antes de empezar firmamos metas: 85% de familias registradas, menos de 3 segundos por carro y cero entregas a alguien no autorizado. Si no se cumplen, retiramos todo y borramos los datos, sin penalidad."
 
 **El precio (solo el que toca en esta visita, según `6-registro.md`):**
 
@@ -67,7 +73,8 @@ No digas que ya funciona: está diseñado, no construido.
 
 | Dice | Respuesta corta (y luego escucha) |
 | --- | --- |
-| "Aquí nunca ha pasado nada." | "Qué bueno. ¿Cómo se entera hoy la portera si un papá quita el permiso a alguien?" |
+| "Con el cartón nos basta." | "El cartón dice a qué niño buscar, no quién puede llevárselo: el que lo tenga en la mano se lo lleva. Y lleva el nombre del niño en el parabrisas, a la vista de toda la calle." |
+| "Aquí nunca ha pasado nada." | "Qué bueno. ¿Cómo se entera hoy la maestra de la cola si un papá quita el permiso a alguien?" |
 | "Ya tenemos SAE." | "¿SAE le muestra en la puerta la cara de quien viene a buscar a cada niño, y le pide la aprobación de los dos padres para un tercero?" Anota lo que conteste. |
 | "No decido sola." | "Le hago la presentación a la junta o a los dueños. ¿Cuándo se reúnen?" |
 | "Es caro." | "¿Comparado con qué?" No bajes el precio: anótalo. |

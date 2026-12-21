@@ -6,6 +6,7 @@ La junta (`founder/board.md`) fue clara: **la Fase 1 se destraba con un director
 
 | Archivo | Para qué | Cuándo |
 | --- | --- | --- |
+| `0-lo-que-ya-sabemos.md` | Lo que el fundador cree que pasa hoy en la salida (cartón, walkie-talkie, cola de carros) y lo que cambia del diseño. **Hipótesis por confirmar** | Leer antes de la primera salida |
 | `1-observar-salida.md` | Guía y hoja para observar una salida minuto a minuto | 3 salidas, antes de hablar con directores |
 | `2-guion-director.md` | Conversación de 15 minutos con un director, demostración incluida | Hasta 10 directores |
 | `3-frase.md` | La frase de una línea, sin "y", y cómo probarla | En cada conversación |
@@ -28,7 +29,7 @@ La junta (`founder/board.md`) fue clara: **la Fase 1 se destraba con un director
 | --- | --- | --- |
 | Salidas observadas | 3 | Producto y Ofertas |
 | Directores entrevistados | 8 a 10 | Todas |
-| La pantalla de portería probada con una portera real | 1 | Producto |
+| La pantalla de portería probada con una maestra de la cola real | 1 | Producto |
 | La frase entendida sin explicarla | 7 de 10 directores | Producto |
 | **Carta de intención firmada, con fecha y precio de salida** | **1** | **Destraba la Fase 1** |
 | Qué dicen de SAE (lo usan, lo conocen, qué les falta) | en cada visita | Monopolio |
