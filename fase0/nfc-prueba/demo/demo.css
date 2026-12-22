@@ -395,3 +395,17 @@ button.peligro-borde { margin-top: 10px; width: 100%; color: var(--rojo); box-sh
 .aviso button.mini { margin-top: 8px; }
 .detenida { margin-top: 10px; }
 .tv-detenida { margin-top: 6px; display: inline-block; }
+
+/* Dirección: salida en vivo */
+.en-vivo { border-left: 5px solid var(--menta); }
+.en-vivo .lector-cab a.chip { text-decoration: none; }
+.mini-cifras { margin: 12px 0 6px; }
+.mini-cifras > div { padding: 10px 12px; font-size: 12px; }
+.mini-cifras b { font-size: 20px; }
+.en-vivo .fila-evento .lado .avatar { width: 34px; height: 34px; }
+.detenida-fila { background: rgba(220,76,68,.06); border-radius: 12px; }
+.mini-sub { margin: 14px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.elegir-voz { display: block; margin-top: 6px; font-size: 13px; color: var(--suave); font-weight: 700; }
+.elegir-voz select { max-width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid var(--borde); font-family: inherit; font-size: 13px; }
+.cifras [data-tono=coral]::before { background: var(--coral); }
+.mini-cifras div { padding: 10px 12px 9px; } .mini-cifras b { font-size: 20px; }

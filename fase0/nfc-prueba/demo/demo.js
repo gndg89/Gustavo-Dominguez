@@ -649,9 +649,52 @@ async function pintarQr() {
 
 // ---------- DIRECCIÓN ----------
 let formAbierto = false;
+const duracion = (ms) => { const t = Math.max(0, Math.round(ms / 1000)), m = Math.floor(t / 60), sg = t % 60; return m ? `${m} min${sg ? ` ${sg} s` : ""}` : `${sg} s`; };
+const DEMORA = 3 * 60000; // más de 3 minutos esperando se marca
+function salidaEnVivo() {
+  const esperando = S.eventos.filter((e) => e.estado === "ANUNCIADO" && nino(e.nino)).sort((x, y) => x.hora - y.hora);
+  const idos = S.eventos.filter((e) => e.estado === "ENTREGADO" && nino(e.nino) && e.entregado);
+  const prom = idos.length ? idos.reduce((t, e) => t + (e.entregado - e.hora), 0) / idos.length : 0;
+  const alertas = S.eventos.filter((e) => e.estado === "RECHAZADO" || e.estado === "DETENIDO" || (e.estado === "ANUNCIADO" && e.objetado)).length;
+  const caja = h("div", { class: "tarjeta en-vivo" },
+    h("div", { class: "lector-cab" }, h("strong", {}, "Salida en vivo"),
+      h("a", { class: "chip neutro", href: SALA ? `/tv/${SALA}/` : "/demo/?tv=TODOS" }, "Ver en pantalla grande ↗")),
+    h("div", { class: "cifras mini-cifras" },
+      h("div", { "data-tono": "sol" }, h("b", {}, esperando.length), "Esperando"),
+      h("div", { "data-tono": "ok" }, h("b", {}, idos.length), "Entregados hoy"),
+      h("div", { "data-tono": "cielo" }, h("b", {}, idos.length ? duracion(prom) : "—"), "Espera promedio"),
+      h("div", { "data-tono": alertas ? "coral" : "lila" }, h("b", {}, alertas), "Alertas")));
+  if (!esperando.length) caja.append(h("p", { class: "vacio" }, "Nadie esperando ahora. Cuando la maestra de la cola avise, aparece aquí."));
+  for (const e of esperando) {
+    const a = adulto(e.adulto), n = nino(e.nino), demora = Date.now() - e.hora > DEMORA;
+    caja.append(h("div", { class: "fila-evento" + (e.objetado ? " detenida-fila" : "") },
+      h("span", { class: "avatar inicial " + salon(n.salon).color }, n.nombre[0]),
+      h("div", { class: "txt" }, h("strong", {}, n.nombre),
+        h("span", {}, `${salon(n.salon).nombre} · con ${a ? `${a.nombre} (${a.parentesco.toLowerCase()})` : "un adulto"}`),
+        h("span", { class: "fila" },
+          e.manual ? h("span", { class: "chip sol" }, "Sin tarjeta") : h("span", { class: "chip neutro" }, e.metodo),
+          e.objetado ? h("span", { class: "chip alerta" }, `Detenida por ${nombreCorto(adulto(e.objetado))}`) : null,
+          e.objetado ? null : h("span", { class: "chip alerta", "data-demora": e.hora, hidden: !demora }, "Demora más de 3 min"))),
+      h("div", { class: "lado" }, a ? foto(a) : null, h("span", { class: "tiempo", "data-desde": e.hora }, hace(e.hora)))));
+  }
+  if (idos.length) {
+    caja.append(h("h4", { class: "mini-sub" }, "Últimos en salir"));
+    for (const e of idos.slice().sort((x, y) => y.entregado - x.entregado).slice(0, 5)) {
+      const a = adulto(e.adulto), n = nino(e.nino);
+      caja.append(h("div", { class: "fila-evento hecho" },
+        h("span", { class: "avatar inicial " + salon(n.salon).color }, n.nombre[0]),
+        h("div", { class: "txt" }, h("strong", {}, n.nombre),
+          h("span", {}, `con ${a ? a.nombre : "un adulto"}${e.manual ? " · sin tarjeta" : ""} · esperó ${duracion(e.entregado - e.hora)}`),
+          e.entregadoPor ? h("span", { class: "avisado" }, `Entregó: ${e.entregadoPor}`) : null),
+        h("span", { class: "hora" }, hora(e.entregado))));
+    }
+  }
+  return caja;
+}
 function vistaDireccion() {
   const cont = h("div", {});
-  cont.append(rolTitulo("Lo que ve Dirección", "Administra quién puede retirar a cada niño y registra las aprobaciones de los padres. Las tarjetas se las pide a PequePass."));
+  cont.append(rolTitulo("Lo que ve Dirección", "Sigue la salida en vivo, administra quién puede retirar a cada niño y registra las aprobaciones de los padres. Las tarjetas se las pide a PequePass."));
+  cont.append(salidaEnVivo());
 
   const activos = S.adultos.filter((a) => a.estado === "ACTIVO").length;
   const pend = S.adultos.filter((a) => a.estado === "PENDIENTE");
@@ -916,6 +959,7 @@ $("#reiniciar").onclick = () => {
 };
 setInterval(() => {
   for (const el of document.querySelectorAll("[data-desde]")) el.textContent = hace(+el.dataset.desde);
+  for (const el of document.querySelectorAll("[data-demora]")) el.hidden = Date.now() - el.dataset.demora <= DEMORA;
   const r = $("#reloj"); if (r) r.textContent = hora(Date.now());
   pintarQr();
 }, 1000);
@@ -1079,8 +1123,26 @@ function cargarVoces() {
   vocesEs = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
 }
 if ("speechSynthesis" in window) { cargarVoces(); speechSynthesis.addEventListener && speechSynthesis.addEventListener("voiceschanged", () => { cargarVoces(); if (rol === "tv" || rol === "maestras") repintarSeguro(); }); }
+// En PC, Chrome suele poner primero "Microsoft Raúl (México)", una voz de hombre.
+// Se ordenan las voces: venezolana, latina, de mujer y de mejor calidad primero.
+// Y el TV puede elegir otra voz; la elección queda guardada en ese aparato.
+const CLAVE_VOZ = "pequepass-voz";
+const MUJER = /paola|sabina|helena|laura|elvira|dalia|paulina|m[oó]nica|luc[ií]a|lupe|pen[eé]lope|marisol|francisca|camila|catalina|salom[eé]|ximena|elena|valentina|isabel|soledad|larissa|female|mujer|google/i;
+const HOMBRE = /ra[uú]l|pablo|jorge|juan|diego|[aá]lvaro|sebasti[aá]n|carlos|jos[eé]|enrique|miguel|alonso|gonzalo|tom[aá]s|andr[eé]s|gerardo|emilio|antonio|federico|male\b|hombre/i;
+function puntajeVoz(v) {
+  let p = 0;
+  if (/^es[-_]VE/i.test(v.lang)) p += 50;
+  else if (/^es[-_](US|419|MX|CO|AR|CL|PE)/i.test(v.lang)) p += 20;
+  else if (/^es[-_]ES/i.test(v.lang)) p += 10;
+  if (MUJER.test(v.name)) p += 30;
+  if (HOMBRE.test(v.name)) p -= 60;
+  if (/natural|online|neural/i.test(v.name)) p += 15;
+  return p;
+}
+function vocesOrdenadas() { return vocesEs.slice().sort((a, b) => puntajeVoz(b) - puntajeVoz(a)); }
 function vozElegida() {
-  return vocesEs.find((v) => /^es[-_](VE|US|MX|419|CO)/i.test(v.lang)) || vocesEs[0] || null;
+  let guardada = null; try { guardada = localStorage.getItem(CLAVE_VOZ); } catch {}
+  return (guardada && vocesEs.find((v) => v.name === guardada)) || vocesOrdenadas()[0] || null;
 }
 function hablar(texto) {
   if (!sonidoListo || !("speechSynthesis" in window)) return;
@@ -1114,7 +1176,10 @@ function barraSonido() {
     h("div", { class: "probar-sonido" },
       h("button", { class: "mini", onclick: () => { desbloquearVoz(); poner([{ prueba: true }]); } }, "Probar sonido"),
       esperando.length ? h("button", { class: "mini", onclick: () => poner(esperando) }, `Repetir anuncios (${esperando.length})`) : null),
-    h("p", { class: "estado-voz" }, estadoVoz + (vozError ? ` · último error: ${vozError}` : "")));
+    h("p", { class: "estado-voz" }, estadoVoz + (vozError ? ` · último error: ${vozError}` : "")),
+    vocesEs.length > 1 ? h("label", { class: "elegir-voz" }, "Cambiar voz ",
+      h("select", { onchange: (e) => { try { localStorage.setItem(CLAVE_VOZ, e.target.value); } catch {} e.target.blur(); hablar("Así sonará el anuncio de la salida."); pintar(); } },
+        vocesOrdenadas().map((v) => h("option", { value: v.name, selected: voz && v.name === voz.name }, `${v.name} (${v.lang})`)))) : null);
 }
 
 // ---------- Notificación en el teléfono de los padres ----------

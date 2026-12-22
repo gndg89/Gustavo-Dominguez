@@ -114,3 +114,8 @@ Falta lo que solo se prueba en un teléfono real: la antena NFC, el tiempo físi
 - Los dos padres reciben el aviso con el botón **"No es correcto: detener"**. Si uno lo toca, la maestra del salón y el TV ven en rojo que no deben entregar al niño.
 - **"Es otra persona"**: no se entrega, y los padres reciben el aviso de que alguien sin autorización vino a buscar al niño.
 - Dirección ve todas las entregas sin tarjeta del día.
+
+### Voz de mujer y salida en vivo en Dirección (22-dic-2026)
+
+- **Voz:** en PC, Chrome ponía primero "Microsoft Raúl (México)", una voz de hombre. Ahora se elige primero una voz venezolana, luego latina, de mujer y de mejor calidad. En el TV o en Maestras, debajo de "Probar sonido", está **"Cambiar voz"**: la elección queda guardada en ese aparato. En Microsoft Edge hay voces venezolanas (Paola), y esas salen primero.
+- **Dirección → Salida en vivo:** quién está esperando y desde hace cuánto, con qué adulto y si vino sin tarjeta. Muestra las alertas (entregas detenidas o personas no autorizadas), el promedio de espera y los últimos en salir. Marca en rojo a quien lleva más de 3 minutos esperando. Tiene un enlace para verlo en pantalla grande.
