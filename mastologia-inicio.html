@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consultorio de mastología · Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<script>
+  // ─────────────────────────────────────────────────────────────
+  // DATOS DEL DÍA — cambia solo esto; la pantalla se arma sola.
+  // ─────────────────────────────────────────────────────────────
+  const DATOS = {
+    doctora: "Dra. María Fernanda Adjounian",
+    fecha: "lunes 11 de enero",
+    sede: "G-Max Clinic",
+    citasDelDia: 4,
+    atendidas: 1,
+    jornada: { inicio: "09:00", fin: "15:00" },
+    horaActual: "10:05",            // null = usar el reloj del equipo
+    proxima: { nombre: "Beatriz Gómez", hora: "10:30" },
+    preChequeosSinCita: 2,
+    porCobrar: 360,                 // dólares
+    conversacionesEsperando: 1,
+
+    // Publicaciones de mastología: se traen en vivo de Europe PMC (PubMed),
+    // las más recientes primero. Necesita internet.
+    noticias: {
+      busqueda: '(MESH:"Breast Neoplasms" OR TITLE:"breast cancer" OR TITLE:"mastectomy" OR TITLE:"breast surgery" OR TITLE:"mammography" OR TITLE:"breast imaging")',
+      diasAtras: 45,                // solo publicaciones de los últimos N días
+      cantidad: 8,
+      segundosPorNoticia: 7,
+      refrescarCadaMinutos: 30,
+    },
+  };
+</script>
+<style>
+  /* La misma lógica que Torre Alba: 1) la pregunta principal en grande,
+     2) si va a tiempo y la barra del día, 3) lo demás en una lista, y al
+     final lo último en mastología. Solo blanco, negro y grises. */
+  :root {
+    --blanco: #FFFFFF;
+    --negro: #000000;
+    --gris-texto: #5E5E5E;    /* 6.5:1 sobre blanco */
+    --gris-icono: #6E6E6E;
+    --gris-linea: #E4E4E4;
+    --gris-pista: #E9E9E9;
+    --gris-suave: #F4F4F4;
+    --gris-fondo: #D6D6D6;
+    --recta: 'Barlow', system-ui, sans-serif;
+    --condensada: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px;
+    background: var(--gris-fondo); font-family: var(--recta); color: var(--negro); -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Marco del celular (pantalla de 390 × 844) ── */
+  .telefono { padding: 12px; border-radius: 60px; background: #1C1C1C; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
+  .pantalla { position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: var(--blanco); display: flex; flex-direction: column; }
+  .isla { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: var(--negro); z-index: 5; }
+  .estado { height: 54px; flex-shrink: 0; background: var(--blanco); position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: 14px 30px 0 34px; font-size: 16px; font-weight: 600; }
+  .estado .iconos { display: flex; gap: 6px; align-items: center; }
+  .desplazable { flex: 1; overflow-y: auto; padding: 16px 24px 32px; scrollbar-width: none; }
+  .desplazable::-webkit-scrollbar { display: none; }
+
+  /* ── 1. La pregunta principal ── */
+  .contexto { font-size: 15px; line-height: 20px; color: var(--gris-texto); }
+  .falta { margin-top: 12px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .falta .numero { font-family: var(--condensada); font-size: 168px; line-height: 0.8; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .falta .unidad { font-family: var(--condensada); font-size: 34px; line-height: 1; font-weight: 500; }
+  .pregunta { margin: 10px 0 0; font-size: 19px; line-height: 24px; font-weight: 500; }
+
+  /* ── 2. A tiempo y la barra del día ── */
+  .ritmo { margin: 24px 0 0; display: flex; gap: 10px; align-items: flex-start; font-size: 16px; line-height: 22px; color: var(--gris-texto); }
+  .ritmo svg { flex-shrink: 0; margin-top: 1px; color: var(--negro); }
+  .ritmo b { color: var(--negro); font-weight: 600; }
+  .barra { position: relative; margin-top: 32px; height: 12px; border-radius: 6px; background: var(--gris-pista); }
+  .barra .relleno { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 6px; background: var(--negro); transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s; }
+  .barra .ahora { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: var(--negro); border-radius: 1px; }
+  .barra .ahora span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 12px; line-height: 14px; color: var(--gris-texto); white-space: nowrap; }
+  .extremos { margin-top: 10px; display: flex; justify-content: space-between; font-size: 13px; line-height: 16px; color: var(--gris-texto); }
+  .extremos b { display: block; color: var(--negro); font-weight: 600; font-size: 15px; line-height: 20px; }
+  .extremos div:last-child { text-align: right; }
+
+  /* ── 3. Lista simple ── */
+  .lista { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--gris-linea); }
+  .lista li { display: flex; align-items: center; gap: 14px; min-height: 56px; border-bottom: 1px solid var(--gris-linea); }
+  .lista svg { flex-shrink: 0; color: var(--gris-icono); }
+  .lista .nombre { flex: 1; font-size: 17px; line-height: 22px; }
+  .lista .valor { font-size: 17px; line-height: 22px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* ── 4. Lo último en mastología (carrusel) ── */
+  .noticias { margin-top: 36px; }
+  .noticias-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .noticias h2 { margin: 0; font-size: 19px; line-height: 24px; font-weight: 600; }
+  .controles { display: flex; align-items: center; gap: 4px; }
+  .control {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--gris-linea); background: var(--blanco); color: var(--negro);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  }
+  .control:hover { background: var(--gris-suave); }
+  .control:disabled { opacity: .4; cursor: default; }
+  .marco-noticia {
+    position: relative; margin-top: 14px; border: 1px solid var(--gris-linea); border-radius: 16px; overflow: hidden;
+    min-height: 252px; touch-action: pan-y;
+  }
+  .noticia { position: absolute; inset: 0; padding: 20px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
+  .noticia.activa { position: relative; opacity: 1; visibility: visible; transition: opacity .35s ease; }
+  .noticia .meta { font-size: 13px; line-height: 16px; color: var(--gris-texto); }
+  .noticia h3 { margin: 8px 0 0; font-size: 17px; line-height: 24px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .noticia p { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--gris-texto); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .noticia a {
+    margin-top: auto; padding-top: 12px; align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+    color: var(--negro); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  }
+  .pie-noticias { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .contador { font-size: 15px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fuente { margin-top: 4px; font-size: 13px; line-height: 16px; color: var(--gris-texto); }
+  .tiempo { height: 2px; margin-top: 10px; background: var(--gris-pista); border-radius: 1px; overflow: hidden; }
+  .tiempo i { display: block; height: 100%; width: 0; background: var(--negro); }
+  .tiempo.corre i { animation: correr var(--duracion, 7s) linear forwards; }
+  @keyframes correr { to { width: 100%; } }
+  .esqueleto { padding: 20px; }
+  .esqueleto i { display: block; height: 12px; border-radius: 6px; background: var(--gris-suave); margin-bottom: 12px; }
+  .aviso-noticias { padding: 20px; font-size: 15px; line-height: 22px; color: var(--gris-texto); }
+  .aviso-noticias button { margin-top: 12px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--negro); background: var(--blanco); font: 600 15px var(--recta); cursor: pointer; }
+
+  /* ── Pestañas ── */
+  .pestanas { flex-shrink: 0; height: 84px; padding: 8px 12px 26px; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--blanco); border-top: 1px solid var(--gris-linea); position: relative; }
+  .pestana { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 44px; font-size: 11px; font-weight: 500; color: var(--gris-texto); text-decoration: none; }
+  .pestana[aria-current="page"] { color: var(--negro); font-weight: 600; }
+  .indicador-inicio { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--negro); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--negro); outline-offset: 2px; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barra .relleno, .noticia, .noticia.activa { transition: none; }
+    .tiempo { display: none; }
+  }
+  @media (max-width: 440px), (max-height: 900px) {
+    .telefono { transform: scale(min(1, calc((100vh - 48px) / 868px))); transform-origin: center; }
+  }
+</style>
+</head>
+<body>
+  <div class="telefono">
+    <main class="pantalla" aria-label="Inicio del consultorio">
+      <div class="isla" aria-hidden="true"></div>
+      <div class="estado" aria-hidden="true">
+        <span id="reloj">9:41</span>
+        <span class="iconos">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3C13.3 1.5 10.8.5 8 .5S2.7 1.5.8 3.3L2 4.6C3.6 3.1 5.7 2.2 8 2.2zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.3C11.5 4.6 9.8 3.9 8 3.9s-3.5.7-4.8 1.8l1.2 1.3c1-.9 2.2-1.4 3.6-1.4zM8 9l2.4-2.2C9.7 6.3 8.9 6 8 6s-1.7.3-2.4.8L8 9z"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <div class="desplazable">
+        <section aria-labelledby="pregunta">
+          <div class="contexto" id="contexto"></div>
+          <div class="falta"><span class="numero" id="faltan"></span><span class="unidad" id="unidad"></span></div>
+          <h1 class="pregunta" id="pregunta">por atender hoy</h1>
+
+          <p class="ritmo" id="ritmo"></p>
+          <div class="barra" id="barra" role="progressbar" aria-label="Citas atendidas hoy" aria-valuemin="0" aria-valuemax="100">
+            <div class="relleno"></div>
+            <div class="ahora" id="ahora"><span>ahora</span></div>
+          </div>
+          <div class="extremos">
+            <div>Empieza<b id="inicio"></b></div>
+            <div>Termina<b id="fin"></b></div>
+          </div>
+        </section>
+
+        <ul class="lista" aria-label="Resumen del día">
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span class="nombre">Próxima paciente</span><span class="valor" id="proxima"></span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 15l2 2 4-4"/></svg>
+            <span class="nombre">Citas atendidas</span><span class="valor" id="citas"></span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 9-10"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span class="nombre">Pre-chequeos sin cita</span><span class="valor" id="prechequeos"></span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span class="nombre">Por cobrar</span><span class="valor" id="cobrar"></span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nombre">Esperan respuesta</span><span class="valor" id="conversaciones"></span>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span class="nombre">Sede de hoy</span><span class="valor" id="sede"></span>
+          </li>
+        </ul>
+
+        <section class="noticias" aria-roledescription="carrusel" aria-labelledby="titulo-noticias">
+          <h2 id="titulo-noticias">Lo último en mastología</h2>
+          <div class="marco-noticia" id="marco" aria-live="polite">
+            <div class="esqueleto" aria-label="Cargando publicaciones"><i style="width:40%"></i><i style="width:92%"></i><i style="width:85%"></i><i style="width:70%"></i><i style="width:95%"></i><i style="width:60%"></i></div>
+          </div>
+          <div class="tiempo" id="tiempo" aria-hidden="true"><i></i></div>
+          <div class="pie-noticias">
+            <span id="contador" class="contador"></span>
+            <div class="controles">
+              <button class="control" type="button" id="anterior" aria-label="Publicación anterior">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button class="control" type="button" id="pausa" aria-pressed="false" aria-label="Pausar el carrusel">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" id="icono-pausa"><path d="M9 6v12M15 6v12"/></svg>
+              </button>
+              <button class="control" type="button" id="siguiente" aria-label="Publicación siguiente">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="fuente" id="fuente"></div>
+        </section>
+      </div>
+
+      <nav class="pestanas" aria-label="Secciones">
+        <a class="pestana" href="#" aria-current="page">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9"/><path d="M10 21v-6h4v6"/></svg>Inicio</a>
+        <a class="pestana" href="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</a>
+        <a class="pestana" href="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Pacientes</a>
+        <a class="pestana" href="#">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Mensajes</a>
+        <span class="indicador-inicio" aria-hidden="true"></span>
+      </nav>
+    </main>
+  </div>
+
+<script>
+(function () {
+  const D = DATOS;
+  const $ = (id) => document.getElementById(id);
+  const minutos = (hhmm) => { const [h, m] = String(hhmm).split(":").map(Number); return h * 60 + (m || 0); };
+  const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const ICONO_OK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>';
+  const ICONO_RELOJ = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 2"/></svg>';
+
+  // ── 1–3. El día ────────────────────────────────────────────
+  function pintarDia() {
+    const ahoraTxt = D.horaActual || new Date().toTimeString().slice(0, 5);
+    const ahora = minutos(ahoraTxt);
+    const faltan = Math.max(0, D.citasDelDia - D.atendidas);
+    $("reloj").textContent = ahoraTxt.replace(/^0/, "");
+    $("contexto").textContent = `${capital(D.fecha)}, ${D.doctora}`;
+    $("faltan").textContent = faltan;
+    $("unidad").textContent = faltan === 1 ? "paciente" : "pacientes";
+
+    const ini = minutos(D.jornada.inicio), fin = minutos(D.jornada.fin);
+    const prox = minutos(D.proxima.hora);
+    let ritmo;
+    if (faltan === 0) ritmo = ICONO_OK + "<span><b>Terminaste por hoy.</b> Todas las citas están atendidas.</span>";
+    else if (ahora <= prox) ritmo = ICONO_OK + `<span><b>Vas a tiempo.</b> Sigue ${D.proxima.nombre} a las ${D.proxima.hora}.</span>`;
+    else ritmo = ICONO_RELOJ + `<span><b>Vas ${ahora - prox} min atrasada.</b> ${D.proxima.nombre} tenía cita a las ${D.proxima.hora}.</span>`;
+    $("ritmo").innerHTML = ritmo;
+
+    const hechas = D.citasDelDia ? Math.round(D.atendidas / D.citasDelDia * 100) : 0;
+    const posAhora = Math.min(100, Math.max(0, (ahora - ini) / Math.max(1, fin - ini) * 100));
+    const barra = $("barra");
+    barra.setAttribute("aria-valuenow", hechas);
+    barra.setAttribute("aria-valuetext", `${D.atendidas} de ${D.citasDelDia} citas atendidas`);
+    $("ahora").style.left = `${posAhora}%`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { barra.querySelector(".relleno").style.width = `${hechas}%`; }));
+    $("inicio").textContent = D.jornada.inicio;
+    $("fin").textContent = D.jornada.fin;
+
+    $("proxima").textContent = `${D.proxima.nombre}, ${D.proxima.hora}`;
+    $("citas").textContent = `${D.atendidas} de ${D.citasDelDia}`;
+    $("prechequeos").textContent = D.preChequeosSinCita;
+    $("cobrar").textContent = "$" + Number(D.porCobrar).toLocaleString("es-VE");
+    $("conversaciones").textContent = D.conversacionesEsperando;
+    $("sede").textContent = D.sede;
+  }
+  pintarDia();
+
+  // ── 4. Lo último en mastología ─────────────────────────────
+  const N = D.noticias;
+  const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const CLAVE_CACHE = "mastologia-noticias";
+  const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let items = [], actual = 0, temporizador = null, pausado = reducirMovimiento, pausaTemporal = false;
+
+  const fechaLarga = (iso) => {
+    const [a, m, d] = String(iso || "").split("-").map(Number);
+    return a && m ? `${d ? d + " de " : ""}${MESES[m - 1]} de ${a}` : "";
+  };
+  const textoPlano = (html) => { const t = document.createElement("div"); t.innerHTML = html || ""; return (t.textContent || "").replace(/\s+/g, " ").trim(); };
+  const resumen = (abstract) => {
+    let t = textoPlano(abstract).replace(/^(background|introduction|purpose|objectives?|aims?|context|importance)\s*[:.]?\s*/i, "");
+    if (t.length <= 240) return t;
+    const corte = t.slice(0, 240);
+    return corte.slice(0, corte.lastIndexOf(" ")) + "…";
+  };
+  const isoDias = (dias) => { const f = new Date(Date.now() - dias * 86400000); return f.toISOString().slice(0, 10); };
+
+  async function traer() {
+    const hoy = new Date().toISOString().slice(0, 10);
+    const consulta = `${N.busqueda} AND HAS_ABSTRACT:Y AND SRC:MED AND FIRST_PDATE:[${isoDias(N.diasAtras)} TO ${hoy}]`;
+    const url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + new URLSearchParams({
+      query: consulta, format: "json", resultType: "core", pageSize: String(N.cantidad), sort: "P_PDATE_D desc",
+    });
+    const r = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!r.ok) throw new Error(`Europe PMC respondió ${r.status}`);
+    const datos = await r.json();
+    return (datos.resultList?.result || []).map((x) => ({
+      titulo: textoPlano(x.title).replace(/\.$/, ""),
+      descripcion: resumen(x.abstractText),
+      revista: x.journalInfo?.journal?.medlineAbbreviation || x.journalInfo?.journal?.title || x.journalTitle || "",
+      fecha: x.firstPublicationDate || x.electronicPublicationDate || "",
+      enlace: x.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${x.pmid}/` : x.doi ? `https://doi.org/${x.doi}` : `https://europepmc.org/article/${x.source}/${x.id}`,
+    })).filter((x) => x.titulo && x.descripcion);
+  }
+
+  function guardarCache(lista) {
+    try { localStorage.setItem(CLAVE_CACHE, JSON.stringify({ cuando: Date.now(), items: lista })); } catch (e) { /* sin almacenamiento: no pasa nada */ }
+  }
+  function leerCache() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_CACHE) || "null"); } catch (e) { return null; }
+  }
+
+  function pintarNoticias(estadoFuente) {
+    const marco = $("marco");
+    marco.innerHTML = "";
+    items.forEach((it, i) => {
+      const art = document.createElement("article");
+      art.className = "noticia" + (i === actual ? " activa" : "");
+      art.setAttribute("role", "group");
+      art.setAttribute("aria-roledescription", "publicación");
+      art.setAttribute("aria-label", `${i + 1} de ${items.length}`);
+      if (i !== actual) art.setAttribute("aria-hidden", "true");
+      const meta = document.createElement("div"); meta.className = "meta";
+      meta.textContent = [it.revista, fechaLarga(it.fecha)].filter(Boolean).join(", ");
+      const h3 = document.createElement("h3"); h3.textContent = it.titulo; h3.lang = "en";
+      const p = document.createElement("p"); p.textContent = it.descripcion; p.lang = "en";
+      const a = document.createElement("a"); a.href = it.enlace; a.target = "_blank"; a.rel = "noopener";
+      a.innerHTML = 'Leer el artículo <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+      if (i !== actual) a.tabIndex = -1;
+      art.append(meta, h3, p, a);
+      marco.appendChild(art);
+    });
+    $("contador").textContent = items.length ? `${actual + 1} de ${items.length}` : "";
+    $("fuente").textContent = estadoFuente;
+    ["anterior", "siguiente", "pausa"].forEach((id) => { $(id).disabled = items.length < 2; });
+  }
+
+  function mostrar(i) {
+    if (!items.length) return;
+    actual = (i + items.length) % items.length;
+    document.querySelectorAll(".noticia").forEach((n, k) => {
+      const activa = k === actual;
+      n.classList.toggle("activa", activa);
+      n.toggleAttribute("aria-hidden", !activa);
+      const a = n.querySelector("a"); if (a) a.tabIndex = activa ? 0 : -1;
+    });
+    $("contador").textContent = `${actual + 1} de ${items.length}`;
+    programar();
+  }
+
+  function programar() {
+    clearTimeout(temporizador);
+    const tiempo = $("tiempo");
+    tiempo.classList.remove("corre"); void tiempo.offsetWidth;
+    if (pausado || pausaTemporal || items.length < 2) return;
+    tiempo.style.setProperty("--duracion", `${N.segundosPorNoticia}s`);
+    tiempo.classList.add("corre");
+    temporizador = setTimeout(() => mostrar(actual + 1), N.segundosPorNoticia * 1000);
+  }
+
+  function ponerPausa(valor) {
+    pausado = valor;
+    const b = $("pausa");
+    b.setAttribute("aria-pressed", String(valor));
+    b.setAttribute("aria-label", valor ? "Reanudar el carrusel" : "Pausar el carrusel");
+    $("icono-pausa").innerHTML = valor ? '<path d="M8 5v14l11-7z"/>' : '<path d="M9 6v12M15 6v12"/>';
+    programar();
+  }
+
+  $("anterior").addEventListener("click", () => mostrar(actual - 1));
+  $("siguiente").addEventListener("click", () => mostrar(actual + 1));
+  $("pausa").addEventListener("click", () => ponerPausa(!pausado));
+  const seccion = document.querySelector(".noticias");
+  seccion.addEventListener("mouseenter", () => { pausaTemporal = true; programar(); });
+  seccion.addEventListener("mouseleave", () => { pausaTemporal = false; programar(); });
+  seccion.addEventListener("focusin", () => { pausaTemporal = true; programar(); });
+  seccion.addEventListener("focusout", () => { pausaTemporal = false; programar(); });
+  // Deslizar con el dedo
+  let x0 = null;
+  $("marco").addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+  $("marco").addEventListener("pointerup", (e) => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) mostrar(actual + (dx < 0 ? 1 : -1));
+  });
+
+  function horaCorta(ms) { const f = new Date(ms); return f.toTimeString().slice(0, 5); }
+
+  async function cargar() {
+    try {
+      const nuevos = await traer();
+      if (!nuevos.length) throw new Error("sin resultados");
+      items = nuevos; actual = 0;
+      guardarCache(items);
+      pintarNoticias(`PubMed, vía Europe PMC. ${horaCorta(Date.now())}`);
+    } catch (err) {
+      const cache = leerCache();
+      if (cache && cache.items && cache.items.length) {
+        items = cache.items; actual = 0;
+        const f = new Date(cache.cuando);
+        pintarNoticias(`Sin conexión: guardadas el ${f.getDate()} de ${MESES[f.getMonth()]}`);
+      } else {
+        items = [];
+        $("marco").innerHTML = '<div class="aviso-noticias">No se pudieron cargar las publicaciones. Revisa la conexión a internet.<br><button type="button" id="reintentar">Reintentar</button></div>';
+        $("reintentar").addEventListener("click", cargar);
+        $("contador").textContent = ""; $("fuente").textContent = "";
+        ["anterior", "siguiente", "pausa"].forEach((id) => { $(id).disabled = true; });
+        return;
+      }
+    }
+    ponerPausa(pausado);
+  }
+  cargar();
+  setInterval(cargar, N.refrescarCadaMinutos * 60000);
+})();
+</script>
+</body>
+</html>
