@@ -48,6 +48,14 @@
     sinTapar: 0.6,                                  // en reposo, la imagen se ve entera hasta aquí
     etiqueta: { texto: "Lobulillo mamario", x: 0.595, y: 0.356 },
     blancoYNegro: false,                            // true = la imagen en grises
+
+    // De noche: cambia sola según la hora del celular (el botón "Noche" sirve para probarla)
+    noche: {
+      imagen: "mastologia-escena-noche.svg",        // la misma escena, de noche
+      descripcion: "La misma ilustración de noche: algunos acinos encendidos en ámbar",
+      tinte: "#1A1122",                             // color del vidrio oscuro: el de la escena de noche
+      desde: "18:30", hasta: "06:30",               // horas del celular en que es de noche
+    },
   };
 </script>
 <style>
@@ -58,13 +66,40 @@
        2 · lo que se toca y flota sobre ellos: pestañas, botones y etiqueta
      Texto en blanco, negro y grises, con contraste de 4.5:1 o más sobre el
      vidrio (medido) · Inter, 4 tamaños (88, 24, 17, 13) y 3 grosores ·
-     cuadrícula de 8 (tecla G para verla). */
+     cuadrícula de 8 (tecla G para verla).
+     De noche: el vidrio pasa a oscuro y toma los colores de la escena; el
+     acento ámbar (#FFB765, el de las ventanas encendidas) va solo en la barra
+     de avance, los íconos y el punto, con un resplandor suave. El paso de día
+     a noche dura un segundo. */
+
+  /* Fichas que cambian con la hora. Se registran para que el navegador pueda
+     animarlas: así todo pasa de día a noche en el mismo segundo. */
+  @property --texto        { syntax: '<color>'; inherits: true; initial-value: #000000; }
+  @property --texto-2      { syntax: '<color>'; inherits: true; initial-value: #424242; }
+  @property --icono        { syntax: '<color>'; inherits: true; initial-value: #424242; }
+  @property --icono-suave  { syntax: '<color>'; inherits: true; initial-value: #424242; }
+  @property --acento       { syntax: '<color>'; inherits: true; initial-value: #000000; }
+  @property --resplandor   { syntax: '<color>'; inherits: true; initial-value: rgba(255, 183, 101, 0); }
+  @property --linea        { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0.12); }
+  @property --vidrio-1     { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.64); }
+  @property --vidrio-2     { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.70); }
+  @property --sat-1        { syntax: '<number>'; inherits: true; initial-value: 1.4; }
+  @property --sat-2        { syntax: '<number>'; inherits: true; initial-value: 1.5; }
+  @property --borde-vidrio { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.55); }
+  @property --brillo       { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.85); }
+  @property --brillo-linea { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+  @property --sombra-1     { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0.18); }
+  @property --sombra-2     { syntax: '<color>'; inherits: true; initial-value: rgba(0, 0, 0, 0.24); }
+  @property --punto        { syntax: '<color>'; inherits: true; initial-value: #FFFFFF; }
+  @property --aro          { syntax: '<color>'; inherits: true; initial-value: #000000; }
+  @property --guia         { syntax: '<color>'; inherits: true; initial-value: rgba(255, 255, 255, 0.9); }
+  @property --indicador    { syntax: '<color>'; inherits: true; initial-value: #000000; }
+
   :root {
     --blanco: #FFFFFF;
     --negro: #000000;
-    --gris-texto: #424242;                    /* lo secundario sobre el vidrio */
+    --ambar: #FFB765;                         /* de noche: el acento, como las ventanas encendidas */
     --gris-fondo: #D6D6D6;                    /* fondo de la página, fuera del celular */
-    --linea: rgba(0, 0, 0, 0.12);
     --sobre-foto: rgba(255, 255, 255, 0.78);  /* el "gris" sobre el velo oscuro */
     --fuente: 'Inter', -apple-system, system-ui, sans-serif;
     --t-numero: 88px; --l-numero: 88px;
@@ -75,16 +110,15 @@
     --u: 8px; --borde: 16px; --relleno: 16px; --relacionado: 16px; --seccion: 24px; --fila: 48px; --toque: 44px;
     --radio-panel: 24px;
 
-    /* Nivel 1: paneles */
-    --vidrio-1: rgba(255, 255, 255, 0.64);
-    --filtro-1: blur(28px) saturate(1.4);
-    --sombra-1: 0 16px 48px rgba(0, 0, 0, 0.18);
-    /* Nivel 2: lo que flota encima */
-    --vidrio-2: rgba(255, 255, 255, 0.70);
-    --filtro-2: blur(32px) saturate(1.5);
-    --sombra-2: 0 16px 40px rgba(0, 0, 0, 0.24);
-    --borde-vidrio: rgba(255, 255, 255, 0.55);
-    --brillo: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    /* De día (de noche cambian en .pantalla.noche) */
+    --texto: #000000; --texto-2: #424242;                 /* lo principal y lo secundario sobre el vidrio */
+    --icono: #424242; --icono-suave: #424242; --acento: #000000; --resplandor: rgba(255, 183, 101, 0);
+    --linea: rgba(0, 0, 0, 0.12);
+    --vidrio-1: rgba(255, 255, 255, 0.64); --sat-1: 1.4; --sombra-1: rgba(0, 0, 0, 0.18);   /* nivel 1: paneles */
+    --vidrio-2: rgba(255, 255, 255, 0.70); --sat-2: 1.5; --sombra-2: rgba(0, 0, 0, 0.24);   /* nivel 2: lo que flota encima */
+    --borde-vidrio: rgba(255, 255, 255, 0.55); --brillo: rgba(255, 255, 255, 0.85); --brillo-linea: #FFFFFF;
+    --punto: #FFFFFF; --aro: #000000; --guia: rgba(255, 255, 255, 0.9); --indicador: #000000;
+    --paso: 1s;                                           /* lo que dura el paso de día a noche */
 
     --alto-estado: 56px; --alto-pestanas: 64px; --bajo-pestanas: 24px;
     --desde: 232px;      /* donde empieza la zona que se desliza: bajo el número (lo recalcula la escena) */
@@ -102,28 +136,50 @@
   /* ── Vidrio (va antes que los componentes para que ellos decidan su posición) ── */
   .vidrio-1, .vidrio-2 { border: 1px solid var(--borde-vidrio); }
   .vidrio-1 {
-    background: var(--vidrio-1); -webkit-backdrop-filter: blur(28px) saturate(1.4); backdrop-filter: var(--filtro-1);
-    box-shadow: var(--brillo), var(--sombra-1);
+    background: var(--vidrio-1); -webkit-backdrop-filter: blur(28px) saturate(var(--sat-1)); backdrop-filter: blur(28px) saturate(var(--sat-1));
+    box-shadow: inset 0 1px 0 var(--brillo), 0 16px 48px var(--sombra-1);
   }
   .vidrio-2 {
-    background: var(--vidrio-2); -webkit-backdrop-filter: blur(32px) saturate(1.5); backdrop-filter: var(--filtro-2);
-    box-shadow: var(--brillo), var(--sombra-2);
+    background: var(--vidrio-2); -webkit-backdrop-filter: blur(32px) saturate(var(--sat-2)); backdrop-filter: blur(32px) saturate(var(--sat-2));
+    box-shadow: inset 0 1px 0 var(--brillo), 0 16px 40px var(--sombra-2);
   }
   /* Brillo fino en el borde superior de los paneles: luz que se apaga hacia las esquinas */
   .panel::before {
     content: ""; position: absolute; top: -1px; left: var(--radio-panel); right: var(--radio-panel); height: 1px; pointer-events: none;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF 30%, #FFFFFF 70%, rgba(255, 255, 255, 0));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--brillo-linea) 30%, var(--brillo-linea) 70%, rgba(255, 255, 255, 0));
   }
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .vidrio-1, .vidrio-2 { background: rgba(255, 255, 255, 0.92); }
+    .noche .vidrio-1, .noche .vidrio-2 { background: rgba(26, 17, 34, 0.92); }
   }
   @media (prefers-reduced-transparency: reduce) {
     .vidrio-1, .vidrio-2 { background: rgba(255, 255, 255, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .noche .vidrio-1, .noche .vidrio-2 { background: rgba(26, 17, 34, 0.94); }
   }
 
   /* ── Marco del celular (pantalla de 390 × 844) ── */
   .telefono { padding: 12px; border-radius: 60px; background: #1C1C1C; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28); }
-  .pantalla { position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: var(--negro); }
+  .pantalla {
+    position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: var(--negro); color: var(--texto);
+    /* Vidrio, imagen y resplandor cambian suave durante todo el segundo. El texto y los íconos cambian de
+       una vez justo a la mitad, cuando el vidrio pasa por el gris: nunca quedan gris sobre gris. */
+    transition-property: --texto, --texto-2, --icono, --icono-suave, --acento, --indicador,
+      --resplandor, --linea, --vidrio-1, --vidrio-2, --sat-1, --sat-2, --borde-vidrio, --brillo, --brillo-linea, --sombra-1, --sombra-2, --punto, --aro, --guia;
+    transition-duration: var(--paso);
+    transition-timing-function: steps(2, jump-none), steps(2, jump-none), steps(2, jump-none), steps(2, jump-none), steps(2, jump-none), steps(2, jump-none), ease-in-out;
+  }
+  /* De noche: vidrio oscuro con el tinte de la escena (lo ajusta ESCENA.noche.tinte), más saturación para
+     que tome sus colores, y ámbar solo en la barra, los íconos y el punto */
+  .pantalla.noche {
+    --texto: #FFFFFF; --texto-2: rgba(255, 255, 255, 0.74);
+    --icono: var(--ambar); --icono-suave: rgba(255, 183, 101, 0.6); --acento: var(--ambar); --resplandor: rgba(255, 183, 101, 0.5);
+    --linea: rgba(255, 255, 255, 0.16);
+    --vidrio-1: rgba(26, 17, 34, 0.56); --sat-1: 1.8; --sombra-1: rgba(0, 0, 0, 0.42);
+    --vidrio-2: rgba(26, 17, 34, 0.64); --sat-2: 1.8; --sombra-2: rgba(0, 0, 0, 0.5);
+    --borde-vidrio: rgba(255, 255, 255, 0.14); --brillo: rgba(255, 255, 255, 0.22); --brillo-linea: rgba(255, 255, 255, 0.45);
+    --punto: var(--ambar); --aro: rgba(16, 10, 22, 0.9); --guia: rgba(255, 183, 101, 0.75); --indicador: #FFFFFF;
+  }
+  .pantalla.sin-transicion, .pantalla.sin-transicion .foto-noche { transition: none; }
   .isla { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: var(--negro); z-index: 6; }
   .estado {
     position: absolute; top: 0; left: 0; right: 0; height: var(--alto-estado); z-index: 5;
@@ -131,12 +187,14 @@
     color: var(--blanco); font-size: var(--t-texto); font-weight: var(--semi);
   }
   .estado .iconos { display: flex; gap: var(--u); align-items: center; }
-  .indicador-inicio { position: absolute; bottom: var(--u); left: 50%; transform: translateX(-50%); z-index: 5; width: 136px; height: 4px; border-radius: 4px; background: var(--negro); }
+  .indicador-inicio { position: absolute; bottom: var(--u); left: 50%; transform: translateX(-50%); z-index: 5; width: 136px; height: 4px; border-radius: 4px; background: var(--indicador); }
 
   /* ── La escena, detrás de todo ── */
   .escena { position: absolute; inset: 0; z-index: 0; }
   .escena .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .escena .foto.grises { filter: grayscale(1); }
+  .escena .foto-noche { opacity: 0; transition: opacity var(--paso) ease-in-out; }
+  .noche .escena .foto-noche { opacity: 1; }
   .escena .velo {
     position: absolute; left: 0; right: 0; top: 0; height: 320px; pointer-events: none;
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.42) 50%,
@@ -147,11 +205,11 @@
   .etiqueta.izquierda { transform: translate(-100%, -50%); }
   .etiqueta.derecha { transform: translate(0, -50%); flex-direction: row-reverse; }
   .etiqueta .chip {
-    padding: var(--u) var(--relacionado); border-radius: 999px; color: var(--negro);
+    padding: var(--u) var(--relacionado); border-radius: 999px; color: var(--texto);
     font-size: var(--t-nota); line-height: var(--l-nota); font-weight: var(--semi); white-space: nowrap;
   }
-  .etiqueta .guia { width: var(--relacionado); height: 1px; background: rgba(255, 255, 255, 0.9); }
-  .etiqueta .punto { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--blanco); box-shadow: 0 0 0 3px var(--negro); }
+  .etiqueta .guia { width: var(--relacionado); height: 1px; background: var(--guia); }
+  .etiqueta .punto { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--punto); box-shadow: 0 0 0 3px var(--aro), 0 0 16px 4px var(--resplandor); }
   .etiqueta.izquierda .punto { margin-right: -6px; }
   .etiqueta.derecha .punto { margin-left: -6px; }
 
@@ -165,6 +223,11 @@
   .falta { margin-top: var(--u); display: flex; align-items: baseline; gap: var(--u); }
   .falta .numero { font-size: var(--t-numero); line-height: var(--l-numero); font-weight: var(--medio); letter-spacing: -0.04em; }
   .falta .unidad { font-size: var(--t-texto); line-height: var(--l-texto); font-weight: var(--regular); color: var(--sobre-foto); }
+  .tema {
+    margin-left: auto; align-self: center; flex-shrink: 0; display: inline-flex; align-items: center; gap: var(--u);
+    min-height: var(--toque); padding: 0 var(--relacionado); border-radius: 999px; cursor: pointer; white-space: nowrap;
+    color: var(--texto); text-shadow: none; font: var(--semi) var(--t-nota) / var(--l-nota) var(--fuente);
+  }
   .pregunta { margin: var(--u) 0 0; font-size: var(--t-texto); line-height: var(--l-texto); font-weight: var(--medio); }
 
   /* ── Los paneles flotan y se deslizan; en reposo dejan ver la imagen ── */
@@ -180,22 +243,26 @@
   .panel + .panel { margin-top: var(--seccion); }
 
   /* ── 2. A tiempo y la barra del día ── */
-  .ritmo { margin: 0; display: flex; gap: var(--u); align-items: flex-start; color: var(--gris-texto); }
-  .ritmo svg { flex-shrink: 0; color: var(--negro); }
-  .ritmo b { color: var(--negro); font-weight: var(--semi); }
+  .ritmo { margin: 0; display: flex; gap: var(--u); align-items: flex-start; color: var(--texto-2); }
+  .ritmo svg { flex-shrink: 0; }
+  .ritmo b { color: var(--texto); font-weight: var(--semi); }
+  /* Íconos: de noche se encienden en ámbar, con su resplandor */
+  .ritmo svg, .tema svg, .control svg, .pestana[aria-current="page"] svg { color: var(--acento); filter: drop-shadow(0 0 6px var(--resplandor)); }
+  .lista svg { color: var(--icono); filter: drop-shadow(0 0 6px var(--resplandor)); }
+  .pestana svg { color: var(--icono-suave); }
   .barra { position: relative; margin-top: 40px; height: var(--u); border-radius: 4px; background: var(--linea); }
-  .barra .relleno { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: var(--negro); transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s; }
-  .barra .ahora { position: absolute; top: calc(-1 * var(--u)); bottom: calc(-1 * var(--u)); width: 2px; margin-left: -1px; background: var(--negro); }
-  .barra .ahora span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: var(--t-nota); line-height: var(--l-nota); color: var(--gris-texto); white-space: nowrap; }
-  .extremos { margin-top: var(--relacionado); display: flex; justify-content: space-between; font-size: var(--t-nota); line-height: var(--l-nota); color: var(--gris-texto); }
-  .extremos b { display: block; color: var(--negro); font-weight: var(--semi); font-size: var(--t-texto); line-height: var(--l-texto); }
+  .barra .relleno { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: var(--acento); box-shadow: 0 0 12px var(--resplandor); transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s; }
+  .barra .ahora { position: absolute; top: calc(-1 * var(--u)); bottom: calc(-1 * var(--u)); width: 2px; margin-left: -1px; background: var(--texto); }
+  .barra .ahora span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: var(--t-nota); line-height: var(--l-nota); color: var(--texto-2); white-space: nowrap; }
+  .extremos { margin-top: var(--relacionado); display: flex; justify-content: space-between; font-size: var(--t-nota); line-height: var(--l-nota); color: var(--texto-2); }
+  .extremos b { display: block; color: var(--texto); font-weight: var(--semi); font-size: var(--t-texto); line-height: var(--l-texto); }
   .extremos div:last-child { text-align: right; }
 
   /* ── 3. Lista simple ── */
   .panel.lista { list-style: none; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
   .lista li { display: flex; align-items: center; gap: var(--relacionado); min-height: var(--fila); }
   .lista li + li { border-top: 1px solid var(--linea); }
-  .lista svg { flex-shrink: 0; color: var(--gris-texto); }
+  .lista svg { flex-shrink: 0; }
   .lista .nombre { flex: 1; }
   .lista .valor { font-weight: var(--semi); text-align: right; }
 
@@ -204,30 +271,30 @@
   .marco-noticia { position: relative; margin-top: var(--relacionado); min-height: 256px; touch-action: pan-y; }
   .noticia { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s linear .35s; }
   .noticia.activa { position: relative; opacity: 1; visibility: visible; transition: opacity .35s ease; }
-  .noticia .meta { font-size: var(--t-nota); line-height: var(--l-nota); color: var(--gris-texto); }
+  .noticia .meta { font-size: var(--t-nota); line-height: var(--l-nota); color: var(--texto-2); }
   .noticia h3 { margin: var(--u) 0 0; font-size: var(--t-texto); line-height: var(--l-texto); font-weight: var(--semi); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .noticia p { margin: var(--u) 0 0; color: var(--gris-texto); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .noticia p { margin: var(--u) 0 0; color: var(--texto-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .noticia a {
     margin-top: auto; padding-top: var(--u); align-self: flex-start; min-height: var(--toque); display: inline-flex; align-items: center; gap: var(--u);
-    color: var(--negro); font-weight: var(--semi); text-decoration: underline; text-underline-offset: 3px;
+    color: var(--texto); font-weight: var(--semi); text-decoration: underline; text-underline-offset: 3px;
   }
   .tiempo { height: 2px; margin-top: var(--u); background: var(--linea); border-radius: 1px; overflow: hidden; }
-  .tiempo i { display: block; height: 100%; width: 0; background: var(--negro); }
+  .tiempo i { display: block; height: 100%; width: 0; background: var(--texto); }
   .tiempo.corre i { animation: correr var(--duracion, 7s) linear forwards; }
   @keyframes correr { to { width: 100%; } }
   .pie-noticias { margin-top: var(--u); display: flex; align-items: center; justify-content: space-between; gap: var(--relacionado); }
   .contador { font-weight: var(--semi); }
   .controles { display: flex; align-items: center; gap: var(--u); }
   .control {
-    width: var(--toque); height: var(--toque); border-radius: 50%; padding: 0; color: var(--negro); cursor: pointer;
+    width: var(--toque); height: var(--toque); border-radius: 50%; padding: 0; color: var(--texto); cursor: pointer;
     display: inline-flex; align-items: center; justify-content: center; font: inherit;
   }
   .control:disabled { opacity: .4; cursor: default; }
-  .fuente { margin-top: var(--u); font-size: var(--t-nota); line-height: var(--l-nota); color: var(--gris-texto); }
-  .esqueleto i { display: block; height: var(--relacionado); border-radius: var(--u); background: rgba(0, 0, 0, 0.08); margin-bottom: var(--u); }
-  .aviso-noticias { color: var(--gris-texto); }
+  .fuente { margin-top: var(--u); font-size: var(--t-nota); line-height: var(--l-nota); color: var(--texto-2); }
+  .esqueleto i { display: block; height: var(--relacionado); border-radius: var(--u); background: var(--linea); margin-bottom: var(--u); }
+  .aviso-noticias { color: var(--texto-2); }
   .aviso-noticias button {
-    margin-top: var(--relacionado); min-height: var(--toque); padding: 0 24px; border-radius: 999px; color: var(--negro); cursor: pointer;
+    margin-top: var(--relacionado); min-height: var(--toque); padding: 0 24px; border-radius: 999px; color: var(--texto); cursor: pointer;
     font: var(--semi) var(--t-texto) / var(--l-texto) var(--fuente);
   }
 
@@ -238,10 +305,11 @@
   }
   .pestana {
     display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: var(--fila); border-radius: 24px;
-    font-size: var(--t-nota); line-height: var(--l-nota); font-weight: var(--medio); color: var(--gris-texto); text-decoration: none;
+    font-size: var(--t-nota); line-height: var(--l-nota); font-weight: var(--medio); color: var(--texto-2); text-decoration: none;
   }
-  .pestana[aria-current="page"] { color: var(--negro); font-weight: var(--semi); }
-  a:focus-visible, button:focus-visible, .desplazable:focus-visible { outline: 3px solid var(--negro); outline-offset: 2px; }
+  .pestana[aria-current="page"] { color: var(--texto); font-weight: var(--semi); }
+  a:focus-visible, button:focus-visible, .desplazable:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+  .cielo button:focus-visible { outline-color: var(--blanco); }
 
   /* ── Tecla G: la cuadrícula de 8 encima, con la separación de 16 a los bordes ── */
   .pantalla.ver-cuadricula::after {
@@ -274,6 +342,7 @@
     <main class="pantalla" id="pantalla" aria-label="Inicio del consultorio">
       <div class="escena">
         <img class="foto" id="foto" alt="">
+        <img class="foto foto-noche" id="foto-noche" alt="">
         <div class="velo" aria-hidden="true"></div>
         <div class="etiqueta" id="etiqueta" hidden>
           <span class="chip vidrio-2" id="etiqueta-texto"></span>
@@ -294,7 +363,13 @@
 
       <section class="cielo" aria-labelledby="pregunta">
         <p class="contexto" id="contexto"></p>
-        <div class="falta"><span class="numero" id="faltan"></span><span class="unidad" id="unidad"></span></div>
+        <div class="falta">
+          <span class="numero" id="faltan"></span><span class="unidad" id="unidad"></span>
+          <button class="tema vidrio-2" type="button" id="tema" aria-label="Probar la versión de noche" title="Probar la versión de noche">
+            <svg id="tema-icono" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span id="tema-texto">Noche</span>
+          </button>
+        </div>
         <h1 class="pregunta" id="pregunta">por atender hoy</h1>
       </section>
 
@@ -431,8 +506,11 @@
   const paneles = [...document.querySelectorAll(".panel")], primerPanel = paneles[0];
   const techo8 = (v) => Math.ceil(v / 8) * 8, piso8 = (v) => Math.floor(v / 8) * 8;
   foto.alt = ESCENA.descripcion || "";
-  foto.classList.toggle("grises", !!ESCENA.blancoYNegro);
-  foto.style.objectPosition = `${ESCENA.encuadre.x * 100}% ${ESCENA.encuadre.y * 100}%`;
+  const fotoNoche = $("foto-noche");
+  for (const f of [foto, fotoNoche]) {
+    f.classList.toggle("grises", !!ESCENA.blancoYNegro);
+    f.style.objectPosition = `${ESCENA.encuadre.x * 100}% ${ESCENA.encuadre.y * 100}%`;
+  }
   if (ESCENA.etiqueta) { $("etiqueta-texto").textContent = ESCENA.etiqueta.texto; etiqueta.hidden = false; }
 
   function colocar() {
@@ -465,6 +543,44 @@
   if (document.fonts) document.fonts.ready.then(colocar);
   addEventListener("resize", colocar);
   desplazable.addEventListener("scroll", () => etiqueta.classList.toggle("oculta", desplazable.scrollTop > 8), { passive: true });
+
+  // ── De día y de noche: cambia sola según la hora del celular; el botón sirve para probarla ──
+  const NOCHE = ESCENA.noche, botonTema = $("tema");
+  const LUNA = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  const SOL = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+  let forzado = null;                                   // null = automático; true/false = lo eligió el botón
+  if (NOCHE) {
+    fotoNoche.src = NOCHE.imagen;
+    const t = NOCHE.tinte.replace("#", ""), [rr, gg, bb] = [0, 2, 4].map((i) => parseInt(t.slice(i, i + 2), 16));
+    const estilo = document.createElement("style");     // el vidrio oscuro toma el color de la escena
+    estilo.textContent = `.pantalla.noche{--vidrio-1:rgba(${rr},${gg},${bb},.56);--vidrio-2:rgba(${rr},${gg},${bb},.64)}`;
+    document.head.appendChild(estilo);
+  } else botonTema.hidden = true;
+  const esDeNoche = (f = new Date()) => {               // la hora del celular
+    const m = f.getHours() * 60 + f.getMinutes(), a = minutos(NOCHE.desde), b = minutos(NOCHE.hasta);
+    return a > b ? (m >= a || m < b) : (m >= a && m < b);
+  };
+  function ponerTema(noche) {
+    pantalla.classList.toggle("noche", noche);
+    foto.alt = noche ? "" : (ESCENA.descripcion || "");
+    fotoNoche.alt = noche ? (NOCHE.descripcion || "") : "";
+    $("tema-icono").innerHTML = noche ? SOL : LUNA;
+    $("tema-texto").textContent = noche ? "Día" : "Noche";
+    const accion = noche ? "Volver a la versión de día" : "Probar la versión de noche";
+    botonTema.setAttribute("aria-label", accion); botonTema.title = accion;
+  }
+  function revisarHora() {
+    if (!NOCHE) return;
+    const auto = esDeNoche();
+    if (forzado === auto) forzado = null;              // cuando la hora ya coincide, vuelve a lo automático
+    ponerTema(forzado ?? auto);
+  }
+  botonTema.addEventListener("click", () => { forzado = !pantalla.classList.contains("noche"); ponerTema(forzado); });
+  pantalla.classList.add("sin-transicion");           // al abrir, sin animación
+  revisarHora();
+  requestAnimationFrame(() => requestAnimationFrame(() => pantalla.classList.remove("sin-transicion")));
+  setInterval(revisarHora, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) revisarHora(); });
 
   // ── Tecla G: muestra u oculta la cuadrícula de 8 ──
   document.addEventListener("keydown", (ev) => {
